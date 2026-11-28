@@ -1,35 +1,48 @@
 {% extends "layout.html" %}
 
-{% block title %}Haku{% endblock %}
+{% block title %}Kirjaudu sisään{% endblock %}
 
 {% block content %}
 
-{% for message in get_flashed_messages() %}
-<p class="info">
-  {{ message }}
-</p>
-{% endfor %}
+<main id="main" class="container">
+  <section class="search-panel page-panel page-panel--narrow" aria-labelledby="login-title">
+    <div class="section-heading">
+      <h2 id="login-title">Kirjaudu sisään</h2>
+      <p>Tervetuloa takaisin valkokankaan äärelle.</p>
+    </div>
 
-{% if session.username  %}
-    <p>
-        Olet kirjautunut nimellä {{ session.username }}
+    {% for message in get_flashed_messages() %}
+    <p class="info">
+      {{ message }}
     </p>
+    {% endfor %}
+
+    {% if session.username %}
     <p>
-        <a href="/logout">Kirjaudu ulos</a>
+      Olet kirjautunut nimellä <strong>{{ session.username }}</strong>.
     </p>
+    <div class="search-bottom">
+      <a class="primary-button" href="/logout">Kirjaudu ulos</a>
+    </div>
     {% else %}
-    <a href="/signup">Rekisteröidy</a>
     <form action="/login" method="post">
-        <p>
-            Käyttäjänimi: <br/>
-            <input type="text" name="username" />
-        </p>
-        <p>
-            Salasana: <br/>
-            <input type="password" name="password" />
-        </p>
-            <input type="submit" value="Lähetä" />
-        </form>
+      <div class="search-grid">
+        <div class="field">
+          <label for="username">Käyttäjänimi</label>
+          <input id="username" name="username" type="text" autocapitalize="none" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="password">Salasana</label>
+          <input id="password" name="password" type="password">
+        </div>
+      </div>
+      <div class="search-bottom">
+        <a class="reset-button" href="/signup">Ei tiliä? Rekisteröidy</a>
+        <button class="primary-button" type="submit">Kirjaudu sisään</button>
+      </div>
+    </form>
     {% endif %}
+  </section>
+</main>
 
 {% endblock %}

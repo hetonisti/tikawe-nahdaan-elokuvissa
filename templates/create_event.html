@@ -1,17 +1,17 @@
 {% extends "layout.html" %}
 
-{% block title %}Haku{% endblock %}
+{% block title %}Lisää elokuvakäynti{% endblock %}
 
 {% block content %}
 
-{% for message in get_flashed_messages() %}
-<p class="info">
-  {{ message }}
-</p>
-{% endfor %}
+<main id="main" class="container">
+  {% for message in get_flashed_messages() %}
+  <p class="info">
+    {{ message }}
+  </p>
+  {% endfor %}
 
-  
-    <section class="search-panel" id="haku" aria-labelledby="search-title">
+  <section class="search-panel page-panel" id="haku" aria-labelledby="search-title">
       <!-- Palvelin käsittelee GET-haun osoitteessa /search.
            Kaikki kentät ovat vapaaehtoisia. Useat genret lähetetään
            toistuvina genre-parametreina. Aika on käyttäjän paikallista aikaa. -->
@@ -120,15 +120,5 @@
   {% endfor %}
 </div>
     </section>
-
-    <section class="about" id="palvelusta" aria-labelledby="about-title">
-      <div><h2 id="about-title">Enemmän kuin katsottujen elokuvien lista.</h2><p>Nähdään elokuvissa kokoaa teatterikäynnit, näytösajat, mukana olleet käyttäjät ja kommentit yhteen. Koska paras osa elokuvaa on joskus keskustelu sen jälkeen.</p></div>
-      <span class="about-icon" aria-hidden="true">✳</span>
-    </section>
-  </main>
-  <footer class="site-footer">
-    <div class="container footer-inner"><p><strong>Nähdään elokuvissa.</strong> Hyviä elokuvia, yhteisiä muistoja.</p><a href="#haku">Takaisin hakuun ↑</a></div>
-  </footer>
-</body>
-</html>
+</main>
 {% endblock %}
