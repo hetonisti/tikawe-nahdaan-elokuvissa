@@ -19,9 +19,9 @@
         <span class="brand-name">Nähdään<span>elokuvissa.</span></span>
       </a>
       <nav class="nav" aria-label="Päänavigaatio">
-        <a href="#tapahtumat">Elokuvakäynnit</a>
+        <a href="/#tapahtumat">Elokuvakäynnit</a>
         <a class="nav-search" href="/create/event">Lisää elokuva</a>
-        <a class="nav-search" href="#haku">Hae näytöksiä ↗</a>
+        <a class="nav-search" href="/#haku">Hae näytöksiä ↗</a>
         {% if session.username  %}
         <a href="/profile">Käyttäjä {{ session.username }}</a>
         <a href="/logout">Kirjaudu ulos</a>
@@ -35,11 +35,6 @@
   <div class="content">
     {% block content %}{% endblock %}
   </div>
-
-    <section class="about" id="palvelusta" aria-labelledby="about-title">
-      <div><h2 id="about-title">Enemmän kuin katsottujen elokuvien lista.</h2><p>Nähdään elokuvissa kokoaa teatterikäynnit, näytösajat, mukana olleet käyttäjät ja kommentit yhteen. Koska paras osa elokuvaa on joskus keskustelu sen jälkeen.</p></div>
-      <span class="about-icon" aria-hidden="true">✳</span>
-    </section>
   </main>
   <footer class="site-footer">
     <div class="container footer-inner"><p><strong>Nähdään elokuvissa.</strong> Hyviä elokuvia, yhteisiä muistoja.</p><a href="#haku">Takaisin hakuun ↑</a></div>
