@@ -6,6 +6,7 @@
 
 {% for message in get_flashed_messages() %}
 <p class="info">
+  <a class="close" href="#">×</a>
   {{ message }}
 </p>
 {% endfor %}

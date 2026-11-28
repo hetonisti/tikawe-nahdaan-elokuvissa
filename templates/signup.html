@@ -4,11 +4,6 @@
 
 {% block content %}
 
-{% for message in get_flashed_messages() %}
-<p class="info">
-  {{ message }}
-</p>
-{% endfor %}
 <form action="/create/user" method="post">
     <p>
         Käyttäjänimi: <br/>

@@ -11,11 +11,6 @@
       <p>Tervetuloa takaisin valkokankaan äärelle.</p>
     </div>
 
-    {% for message in get_flashed_messages() %}
-    <p class="info">
-      {{ message }}
-    </p>
-    {% endfor %}
 
     {% if session.username %}
     <p>

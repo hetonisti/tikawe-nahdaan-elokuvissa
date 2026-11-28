@@ -5,12 +5,6 @@
 {% block content %}
 
 <main id="main" class="container">
-  {% for message in get_flashed_messages() %}
-  <p class="info">
-    {{ message }}
-  </p>
-  {% endfor %}
-
   <section class="search-panel page-panel" id="haku" aria-labelledby="search-title">
       <!-- Palvelin käsittelee GET-haun osoitteessa /search.
            Kaikki kentät ovat vapaaehtoisia. Useat genret lähetetään

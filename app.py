@@ -2,7 +2,7 @@ import sqlite3
 import config
 import datetime as dt
 from flask import Flask
-from flask import abort, redirect, render_template, request, session
+from flask import abort, flash, redirect, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 import secrets
 import crud
@@ -91,14 +91,16 @@ def create():
         return render_template("create_event.html", users=users, tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, seeings=seeings)
 
     check_csrf()
-    movie = request.form["movie"]
-    location = request.form["location"]
-    showtime = request.form["showtime"]
+    movie = request.form["movie"].strip()
+    location = request.form["location"].strip()
+    showtime = request.form["showtime"].strip()
     users = [session["user_id"]]
     users += request.form.getlist("users")
     users = list(set(users)) # remove duplicates from the list just in case
     tags = request.form.getlist("tags")
-    new_tag = request.form["new-tag"]
+    new_tag = request.form["new-tag"].strip()
     crud.add_event(movie, location, showtime, users, new_tag, tags)
+
+    flash(f"Lisäsit elokuvan {movie}", "message")
 
     return redirect("/")
