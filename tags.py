@@ -5,6 +5,17 @@ def get_tags():
     sql_tags = "SELECT id, tag FROM Tags"
     return db.query(sql_tags)
 
+def get_or_create_tag(tag_name):
+    """Return the id of an existing tag by name, or create it and return the new id."""
+    existing = db.query("SELECT id FROM Tags WHERE tag = ?", [tag_name])
+    if existing:
+        return existing[0][0]
+    con = db.get_connection()
+    tag_id = con.execute("INSERT INTO Tags (tag) VALUES (?)", [tag_name]).lastrowid
+    con.commit()
+    con.close()
+    return tag_id
+
 def get_tag_names_for(tag_ids):
     placeholders = sql_placeholder(tag_ids)
     sql = f"SELECT id, tag FROM Tags WHERE id IN ({placeholders})"

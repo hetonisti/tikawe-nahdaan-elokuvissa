@@ -9,7 +9,7 @@ import crud  # cross-table search orchestration
 from events import get_event, get_events_seen_by
 from messages import add_message, get_messages_by_user, get_messages_for_event
 from seeings import add_seeing, get_seeings_for, remove_seeing
-from tags import add_tagging, get_event_tags_with_counts, get_tags, get_tags_for, remove_tagging
+from tags import add_tagging, get_event_tags_with_counts, get_or_create_tag, get_tags, get_tags_for, remove_tagging
 from users import (
     create_user as create_user_in_db,  # app.py has its own create_user route function
     get_other_users,
@@ -156,6 +156,9 @@ def add_event_tagging(event_id):
         return redirect("/login")
     check_csrf()
     tag_id = request.form.get("tag_id")
+    new_tag = request.form.get("new-tag", "").strip()
+    if new_tag:
+        tag_id = get_or_create_tag(new_tag)
     if tag_id:
         add_tagging(int(tag_id), event_id, session["user_id"])
     return redirect(f"/event/{event_id}")

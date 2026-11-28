@@ -85,6 +85,18 @@
         <button class="primary-button" type="submit">Lisää tagi</button>
       </div>
     </form>
+    <form method="post" action="/event/{{ event_id }}/tag" class="tag-add-form">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+      <fieldset class="tags">
+        <legend>Tai luo uusi tagi</legend>
+        <div class="tag-options">
+          <label><input type="text" name="new-tag" placeholder="Uusi tagi" required></label>
+        </div>
+      </fieldset>
+      <div class="search-actions">
+        <button class="primary-button" type="submit">Luo tagi</button>
+      </div>
+    </form>
     {% else %}
     <p class="form-help"><a href="/login">Kirjaudu sisään</a> lisätäksesi tageja ja kommentteja.</p>
     {% endif %}
