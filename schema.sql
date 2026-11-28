@@ -16,14 +16,14 @@ CREATE TABLE Events (
 
 CREATE TABLE Can_modify_event (
     id INTEGER PRIMARY KEY,
-    event_id REFERENCES Events NOT NULL,
-    user_id REFERENCES Users NOT NULL
+    event_id INTEGER REFERENCES Events NOT NULL,
+    user_id INTEGER REFERENCES Users NOT NULL
 );
 
 CREATE TABLE Seeings (
     id INTEGER PRIMARY KEY,
     event_id INTEGER NOT NULL,
-    user_id REFERENCES Users NOT NULL,
+    user_id INTEGER REFERENCES Users NOT NULL,
     
     UNIQUE (event_id, user_id)
 );
@@ -35,15 +35,15 @@ Create TABLE Tags (
 
 CREATE TABLE Taggings (
     id INTEGER PRIMARY KEY,
-    tag_id REFERENCES Tags NOT NULL,
-    event_id REFERENCES Events NOT NULL,
-    user_id REFERENCES Users NOT NULL
+    tag_id INTEGER REFERENCES Tags NOT NULL,
+    event_id INTEGER REFERENCES Events NOT NULL,
+    user_id INTEGER REFERENCES Users NOT NULL
 );
 
 CREATE TABLE Messages (
     id INTEGER PRIMARY KEY,
-    event_id REFERENCES Events NOT NULL,
-    user_id REFERENCES Users NOT NULL,
+    event_id INTEGER REFERENCES Events NOT NULL,
+    user_id INTEGER REFERENCES Users NOT NULL,
     created_on DATETIME NOT NULL,
     message TEXT NOT NULL
 );

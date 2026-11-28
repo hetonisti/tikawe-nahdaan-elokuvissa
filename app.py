@@ -85,9 +85,16 @@ def create_user():
 
 @app.route("/profile/<int:user_id>", methods=["GET"])
 def profile(user_id):
-    username = crud.get_usernames_for([user_id])[0][1]
-    result_events, latest_messages, event_tag_tagname, seeings = crud.search(user_id=user_id)
-    return render_template("profile.html", username=username, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, seeings=seeings)
+    users = crud.get_usernames_for([user_id])
+    if not users:
+        abort(404)
+    username = users[0][1]
+    result_events = crud.get_events_seen_by(user_id)
+    event_ids = [event[0] for event in result_events]
+    event_tag_tagname = crud.get_tags_for(event_ids) if event_ids else []
+    seeings = crud.get_seeings_for(event_ids) if event_ids else []
+    user_messages = crud.get_messages_by_user(user_id)
+    return render_template("profile.html", username=username, result_events=result_events, event_tag_tagname=event_tag_tagname, seeings=seeings, user_messages=user_messages)
 
 @app.route("/events/create", methods=["GET", "POST"])
 def create():

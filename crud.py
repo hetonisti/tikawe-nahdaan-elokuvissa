@@ -168,3 +168,23 @@ def search(movie=None, location=None, showtime_from=None, showtime_to=None, user
 
 
     return result_events, latest_messages, event_tag_tagname, seeings
+def get_events_seen_by(user_id):
+    sql = """
+        SELECT e.id, e.movie, e.location, e.showtime
+        FROM Events e
+        JOIN Seeings s ON s.event_id = e.id
+        WHERE s.user_id = ?
+        ORDER BY e.showtime DESC
+    """
+    return db.query(sql, [user_id])
+
+def get_messages_by_user(user_id):
+    sql = """
+        SELECT m.id, m.event_id, m.user_id, u.username, m.created_on, m.message, e.movie
+        FROM Messages m
+        LEFT JOIN Users u ON u.id = m.user_id
+        LEFT JOIN Events e ON e.id = m.event_id
+        WHERE m.user_id = ?
+        ORDER BY m.created_on DESC, m.id DESC
+    """
+    return db.query(sql, [user_id])

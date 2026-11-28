@@ -1,58 +1,87 @@
 {% extends "layout.html" %}
 
-{% block title %}Haku{% endblock %}
+{% block title %}{{ username }}{% endblock %}
 
 {% block content %}
-<h3>Käyttäjä: {{ username }}</h3>
-<div class="event-grid">
-  {% for event_id, movie, location, showtime in result_events %}
-    <article class="event-card">
-      <header class="event-poster {{ loop.cycle('event-poster--green', 'event-poster--rust', 'event-poster--blue') }}">
-        <span class="event-kicker">Elokuvakäynti</span>
-        <h3>{{ movie }}</h3>
-      </header>
 
-      <div class="event-body">
-        <dl class="event-meta">
-          <div>
-            <dt>Paikka</dt>
-            <dd>{{ location }}</dd>
+<main id="main" class="container">
+  <section class="search-panel page-panel" aria-labelledby="profile-title">
+    <div class="section-heading">
+      <h2 id="profile-title">{{ username }}</h2>
+      <p>Käyttäjän elokuvakäynnit ja kommentit</p>
+    </div>
+    <p class="event-attendees">
+      <strong>{{ result_events|length }}</strong> elokuvakäyntiä ·
+      <strong>{{ user_messages|length }}</strong> kommenttia
+    </p>
+  </section>
+
+  <section class="events" id="kayynnit" aria-labelledby="seen-title">
+    <div class="section-heading events-heading">
+      <div><div class="eyebrow">Valkokankaalta muistoihin</div><h2 id="seen-title">Elokuvakäynnit</h2></div>
+      <p class="sample-label">Uusimmat ensin</p>
+    </div>
+    <div class="event-grid">
+      {% for event_id, movie, location, showtime in result_events %}
+        <article class="event-card">
+          <header class="event-poster {{ loop.cycle('event-poster--green', 'event-poster--rust', 'event-poster--blue') }}">
+            <span class="event-kicker">Elokuvakäynti</span>
+            <h3>{{ movie }}</h3>
+          </header>
+
+          <div class="event-body">
+            <dl class="event-meta">
+              <div>
+                <dt>Paikka</dt>
+                <dd>{{ location }}</dd>
+              </div>
+              <div>
+                <dt>Näytösaika</dt>
+                <dd>{{ showtime }}</dd>
+              </div>
+            </dl>
+
+            {% set event_tags = event_tag_tagname | selectattr('0', 'equalto', event_id) | list %}
+            {% if event_tags %}
+              <ul class="event-tags" aria-label="Aihetunnisteet">
+                {% for t in event_tags %}
+                  <li>{{ t[2] }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+
+            <p class="event-attendees">
+              <strong>Paikalla:</strong>
+              {% for s in seeings if s[0] == event_id %}
+                {{ s[2] }}{% if not loop.last %}, {% endif %}
+              {% else %}
+                Ei merkittyjä osallistujia
+              {% endfor %}
+            </p>
           </div>
-          <div>
-            <dt>Näytösaika</dt>
-            <dd>{{ showtime }}</dd>
-          </div>
-        </dl>
+        </article>
+      {% else %}
+        <p class="event-empty">Ei vielä elokuvakäyntejä.</p>
+      {% endfor %}
+    </div>
+  </section>
 
-        {% set event_tags = event_tag_tagname | selectattr('0', 'equalto', event_id) | list %}
-        {% if event_tags %}
-          <ul class="event-tags" aria-label="Aihetunnisteet">
-            {% for t in event_tags %}
-              <li>{{ t[2] }}</li>
-            {% endfor %}
-          </ul>
-        {% endif %}
-
-        <p class="event-attendees">
-          <strong>Paikalla:</strong>
-          {% for s in seeings if s[0] == event_id %}
-            {{ s[2] }}{% if not loop.last %}, {% endif %}
-          {% else %}
-            Ei merkittyjä osallistujia
-          {% endfor %}
-        </p>
-
-        {% for m in latest_messages if m[1] == event_id %}
-          <figure class="event-comment">
-            <blockquote><p>“{{ m[5] }}”</p></blockquote>
-            <figcaption>— {{ m[3] }}</figcaption>
-          </figure>
-        {% endfor %}
-      </div>
-    </article>
-  {% else %}
-    <p class="event-empty">Hakuehdoilla ei löytynyt elokuvakäyntejä. Kokeile vähentää rajauksia.</p>
-  {% endfor %}
-</div>
+  <section class="events" id="kommentit" aria-labelledby="comments-title">
+    <div class="section-heading events-heading">
+      <div><div class="eyebrow">Puheenvuoroja</div><h2 id="comments-title">Kommentit</h2></div>
+      <p class="sample-label">Viimeisimmät ensin</p>
+    </div>
+    <div class="event-grid">
+      {% for m in user_messages %}
+        <figure class="event-comment">
+          <blockquote><p>“{{ m[5] }}”</p></blockquote>
+          <figcaption>— {{ m[3] }} · {{ m[6] }}</figcaption>
+        </figure>
+      {% else %}
+        <p class="event-empty">Ei vielä kommentteja.</p>
+      {% endfor %}
+    </div>
+  </section>
+</main>
 
 {% endblock %}

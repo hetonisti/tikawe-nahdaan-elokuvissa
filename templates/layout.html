@@ -23,7 +23,7 @@
         <a class="nav-search" href="/events/create">Lisää elokuva</a>
         <a class="nav-search" href="/#haku">Hae näytöksiä ↗</a>
         {% if session.username  %}
-        <a href="/profile\{{ session.user_id }}">Käyttäjä {{ session.username }}</a>
+        <a href="/profile/{{ session.user_id }}">Käyttäjä {{ session.username }}</a>
         <a href="/logout">Kirjaudu ulos</a>
         {% else %}
         <a href="/login">Kirjaudu sisään</a>
