@@ -42,7 +42,7 @@ sudo dnf install sqlite3
 
 Kun SQLite3 on asennettuna, luodaan tietokanta seuraavalla komennolla:
 ```
-sqlite3 database.db < create-db.sql
+sqlite3 database.db < schema.sql
 ```
 
 
