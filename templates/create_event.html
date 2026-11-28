@@ -15,9 +15,10 @@
       <!-- Palvelin käsittelee GET-haun osoitteessa /search.
            Kaikki kentät ovat vapaaehtoisia. Useat genret lähetetään
            toistuvina genre-parametreina. Aika on käyttäjän paikallista aikaa. -->
-      <form action="/create/event" method="post" aria-labelledby="search-title" aria-describedby="search-help">
+      <form action="/events/create" method="post" aria-labelledby="search-title" aria-describedby="search-help">
         <div class="search-grid">
           <div class="field field-movie">
+            <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
             <label for="movie">Elokuvan nimi</label>
             <input id="movie" name="movie" type="text" placeholder="Esim. Dyyni" maxlength="200">
           </div>

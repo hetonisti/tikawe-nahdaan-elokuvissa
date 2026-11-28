@@ -36,7 +36,7 @@ def add_event(movie, location, showtime, users, new_tag, tags=[]):
     sql_can_modify = "INSERT INTO Can_modify_event (event_id, user_id) VALUES (?, ?)"
     con = get_connection()
     if new_tag and new_tag != "":
-        r = con.execute(sql_new_tag, [new_tag[0]])
+        r = con.execute(sql_new_tag, [new_tag])
         new_tag_id = r.lastrowid
         tags.append(new_tag_id)
 

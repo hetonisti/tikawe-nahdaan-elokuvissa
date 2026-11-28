@@ -4,10 +4,15 @@ import datetime as dt
 from flask import Flask
 from flask import abort, redirect, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
+import secrets
 import crud
 
 app = Flask(__name__)
 app.secret_key = config.secret_key
+
+def check_csrf():
+    if request.form["csrf_token"] != session["csrf_token"]:
+        abort(403)
 
 @app.route("/")
 def index():
@@ -44,6 +49,7 @@ def login():
     if check_password_hash(password_hash, password):
         session["username"] = username
         session["user_id"] = user_id
+        session["csrf_token"] = secrets.token_hex(16)
         return redirect("/")
     else:
         return "VIRHE: Väärä tunnus tai salasana"
@@ -76,14 +82,15 @@ def create_user():
 def profile():
     return render_template("profile.html")
 
-@app.route("/create/event", methods=["GET", "POST"])
+@app.route("/events/create", methods=["GET", "POST"])
 def create():
     if request.method=="GET":
         users = crud.get_other_users()
         tags = crud.get_tags()
         result_events, latest_messages, event_tag_tagname, seeings = crud.search()
         return render_template("create_event.html", users=users, tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, seeings=seeings)
-    
+
+    check_csrf()
     movie = request.form["movie"]
     location = request.form["location"]
     showtime = request.form["showtime"]
