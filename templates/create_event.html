@@ -68,39 +68,56 @@
         <div><div class="eyebrow">Valkokankaalta muistoihin</div><h2 id="events-title">Elokuvakäyntejä</h2></div>
         <p class="sample-label">Esimerkkitapahtumat</p>
       </div>
-      <!-- Staattinen esimerkkisisältö. Korvaa kortit palvelimen tapahtumilla. -->
-      <div class="event-grid">
-        <article class="event-card" aria-labelledby="event-one-title">
-          <div class="poster poster-one" aria-hidden="true"><div class="poster-kicker">Aavikko kutsuu.</div><div class="poster-title">Dyyni:<br>Osa kaksi</div></div>
-          <div class="event-body">
-            <div class="event-tags" aria-label="Genret"><span>Scifi</span><span>Seikkailu</span></div>
-            <h3 id="event-one-title">Dyyni: Osa kaksi</h3>
-            <dl class="event-meta"><div><dt>Sijainti</dt><dd>Tennispalatsi, Helsinki</dd></div><div><dt>Näytös</dt><dd><time datetime="2024-03-02T19:30">2.3.2024 klo 19.30</time></dd></div></dl>
-            <div class="attendees"><div class="avatars" aria-hidden="true"><span class="avatar">F</span><span class="avatar">M</span></div><span>filmifani, maijam</span></div>
-            <blockquote><p>”Juuri tällaisia elokuvia varten on iso valkokangas.”</p><cite>— filmifani</cite></blockquote>
+<div class="event-grid">
+  {% for event_id, movie, location, showtime in result_events %}
+    <article class="event-card">
+      <header class="event-poster {{ loop.cycle('event-poster--green', 'event-poster--rust', 'event-poster--blue') }}">
+        <span class="event-kicker">Elokuvakäynti</span>
+        <h3>{{ movie }}</h3>
+      </header>
+
+      <div class="event-body">
+        <dl class="event-meta">
+          <div>
+            <dt>Paikka</dt>
+            <dd>{{ location }}</dd>
           </div>
-        </article>
-        <article class="event-card" aria-labelledby="event-two-title">
-          <div class="poster poster-two" aria-hidden="true"><div class="poster-kicker">Yksi hetki muuttaa kaiken.</div><div class="poster-title">Oppenheimer</div></div>
-          <div class="event-body">
-            <div class="event-tags" aria-label="Genret"><span>Draama</span><span>Historia</span></div>
-            <h3 id="event-two-title">Oppenheimer</h3>
-            <dl class="event-meta"><div><dt>Sijainti</dt><dd>Plevna, Tampere</dd></div><div><dt>Näytös</dt><dd><time datetime="2023-07-22T18:00">22.7.2023 klo 18.00</time></dd></div></dl>
-            <div class="attendees"><div class="avatars" aria-hidden="true"><span class="avatar">E</span><span class="avatar">V</span></div><span>ellikatsoo, valkokangas</span></div>
-            <blockquote><p>”Kolme tuntia, ja koko kotimatka täynnä keskustelua.”</p><cite>— ellikatsoo</cite></blockquote>
+          <div>
+            <dt>Näytösaika</dt>
+            <dd>{{ showtime }}</dd>
           </div>
-        </article>
-        <article class="event-card" aria-labelledby="event-three-title">
-          <div class="poster poster-three" aria-hidden="true"><div class="poster-kicker">Kauneutta tavallisessa.</div><div class="poster-title">Perfect<br>Days</div></div>
-          <div class="event-body">
-            <div class="event-tags" aria-label="Genret"><span>Draama</span></div>
-            <h3 id="event-three-title">Perfect Days</h3>
-            <dl class="event-meta"><div><dt>Sijainti</dt><dd>Kinopalatsi, Turku</dd></div><div><dt>Näytös</dt><dd><time datetime="2024-04-13T17:15">13.4.2024 klo 17.15</time></dd></div></dl>
-            <div class="attendees"><div class="avatars" aria-hidden="true"><span class="avatar">S</span><span class="avatar">M</span></div><span>sunnuntai, maijam</span></div>
-            <blockquote><p>”Pieni elokuva, joka jätti yllättävän suuren jäljen.”</p><cite>— sunnuntai</cite></blockquote>
-          </div>
-        </article>
+        </dl>
+
+        {% set event_tags = event_tag_tagname | selectattr('0', 'equalto', event_id) | list %}
+        {% if event_tags %}
+          <ul class="event-tags" aria-label="Aihetunnisteet">
+            {% for t in event_tags %}
+              <li>{{ t[2] }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+
+        <p class="event-attendees">
+          <strong>Paikalla:</strong>
+          {% for s in seeings if s[0] == event_id %}
+            {{ s[2] }}{% if not loop.last %}, {% endif %}
+          {% else %}
+            Ei merkittyjä osallistujia
+          {% endfor %}
+        </p>
+
+        {% for m in latest_messages if m[1] == event_id %}
+          <figure class="event-comment">
+            <blockquote><p>“{{ m[5] }}”</p></blockquote>
+            <figcaption>— {{ m[3] }}</figcaption>
+          </figure>
+        {% endfor %}
       </div>
+    </article>
+  {% else %}
+    <p class="event-empty">Hakuehdoilla ei löytynyt elokuvakäyntejä. Kokeile vähentää rajauksia.</p>
+  {% endfor %}
+</div>
     </section>
 
     <section class="about" id="palvelusta" aria-labelledby="about-title">

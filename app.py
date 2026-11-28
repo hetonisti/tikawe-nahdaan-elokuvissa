@@ -11,9 +11,9 @@ app.secret_key = config.secret_key
 
 @app.route("/")
 def index():
-    rich_events = crud.search()
+    result_events, latest_messages, event_tag_tagname, seeings = crud.search()
     tags = crud.get_tags()
-    return render_template("index.html", tags=tags, rich_events=rich_events)
+    return render_template("index.html", tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, seeings=seeings)
 
 @app.route("/search", methods=["GET"])
 def search():
@@ -81,7 +81,8 @@ def create():
     if request.method=="GET":
         users = crud.get_other_users()
         tags = crud.get_tags()
-        return render_template("create_event.html", users=users, tags=tags)
+        result_events, latest_messages, event_tag_tagname, seeings = crud.search()
+        return render_template("create_event.html", users=users, tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, seeings=seeings)
     
     movie = request.form["movie"]
     location = request.form["location"]
