@@ -44,24 +44,24 @@
               <label class="tag-option"><input type="checkbox" name="tags" value="{{ tag[0] }}"><span>{{ tag[1] }}</span></label>
               {% endfor %}
             {% endif %}
-              <label><input type="text" name="new-tag"></label>
+              <label><input type="text" name="new-tag" placeholder="Uusi tagi"></label>
             </div>
           </fieldset>
           <div class="search-actions">
             <button class="reset-button" type="reset">Tyhjennä</button>
             <button class="primary-button" type="submit">Lisää elokuvakäynti
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+              <span class="add-event">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/><path d="m10 9 5 3-5 3Z" fill="currentColor" stroke="none"/></svg>
+              </span>
             </button>
           </div>
         </div>
-        <p class="form-help" id="search-help">Kaikki hakukentät ovat vapaaehtoisia. Voit rajata näytösajan myös pelkällä alku- tai loppuajalla.</p>
       </form>
     </section>
 
     <section class="events" id="tapahtumat" aria-labelledby="events-title">
       <div class="section-heading events-heading">
         <div><div class="eyebrow">Valkokankaalta muistoihin</div><h2 id="events-title">Elokuvakäyntejä</h2></div>
-        <p class="sample-label">Esimerkkitapahtumat</p>
       </div>
 <div class="event-grid">
   {% for event_id, movie, location, showtime in result_events %}

@@ -29,6 +29,8 @@
     .brand-mark svg { width: 24px; height: 24px; }
     .brand-name { font-family: 'Manrope', system-ui, sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -.7px; line-height: 1.2; }
     .brand-name span { display: block; }
+    .add-event { display: flex; align-items: center; transform: translateX(-3px) rotate(-7deg); }
+    .primary-button .add-event svg { width: 21px; height: 21px; }
     .nav { display: flex; align-items: center; gap: 30px; font-size: 14px; font-weight: 600; }
     .nav a { text-decoration: none; }
     .nav a:hover { text-decoration: underline; }
