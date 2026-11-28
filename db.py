@@ -24,7 +24,7 @@ def query(sql, params=[]):
     con.close()
     return result
 
-def add_event(movie, location, showtime, users, tags=[], *new_tag):
+def add_event(movie, location, showtime, users, new_tag, tags=[]):
     created_on = datetime.now().strftime("%Y-%m-%dT%H%M")
 
     sql_event = """INSERT INTO Events 
@@ -35,7 +35,7 @@ def add_event(movie, location, showtime, users, tags=[], *new_tag):
     sql_tag = "INSERT INTO Taggings (tag_id, event_id, user_id) VALUES (?, ?, ?)"
     sql_can_modify = "INSERT INTO Can_modify_event (event_id, user_id) VALUES (?, ?)"
     con = get_connection()
-    if new_tag and new_tag != "": #TODO: joku ongelma että lisätään tyhjä new tag
+    if new_tag and new_tag != "":
         r = con.execute(sql_new_tag, [new_tag[0]])
         new_tag_id = r.lastrowid
         tags.append(new_tag_id)

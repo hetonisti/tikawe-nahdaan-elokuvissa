@@ -1,0 +1,162 @@
+import db
+from flask import session
+from utils import sql_placeholder
+
+def create_user(username, password_hash):
+    sql = "INSERT INTO Users (username, password_hash) VALUES (?,?)"
+    return db.execute(sql, [username, password_hash])
+
+def search_user_and_password(username):
+    sql = "SELECT id, password_hash FROM Users WHERE username = ?"
+    return db.query(sql, [username])[0]
+
+def search_user_by_name_fragment(username_fragment):
+    sql = "SELECT id FROM Users WHERE username LIKE ?"
+    return db.query(sql, [f"%{username_fragment}%"])
+
+def get_usernames_for(user_ids):
+    placeholders = sql_placeholder(user_ids)
+    sql = f"SELECT DISTINCT id, username FROM Users WHERE id IN ({placeholders})"
+    return db.query(sql, user_ids)
+
+def get_other_users():
+    sql_users = "SELECT id, username FROM Users"
+    users = db.query(sql_users)
+    if session["user_id"]:
+        my_id_at = [u[0] for u in users].index(session["user_id"])
+        users.pop(my_id_at)
+    return users
+
+def get_tags():
+    sql_tags = "SELECT id, tag FROM Tags"
+    tags = db.query(sql_tags)
+    return tags
+
+def get_tag_names_for(tag_ids):
+    placeholders = sql_placeholder(tag_ids)
+    sql = f"SELECT id, tag FROM Tags WHERE id IN ({placeholders})"
+    return db.query(sql, tag_ids)
+
+def get_messages():
+    sql = "SELECT id, event_id, user_id, created_on, message FROM Messages"
+    return db.query(sql)
+
+def search_messages(message_fragment):
+    sql = "SELECT event_id FROM Messages WHERE message LIKE ?"
+    return db.query(sql, [f"%{message_fragment}%"])
+
+def get_latest_messages_for(event_ids):
+    placeholders = sql_placeholder(event_ids)
+    sql = f"""
+        WITH ranked AS (
+            SELECT id, event_id, user_id, created_on, message,
+                   ROW_NUMBER() OVER (
+                       PARTITION BY event_id
+                       ORDER BY id DESC
+                   ) AS rn
+            FROM Messages
+            WHERE event_id IN ({placeholders})
+        )
+        SELECT m.id, m.event_id, m.user_id, u.username, m.created_on, m.message
+        FROM ranked m LEFT JOIN Users u ON m.user_id=u.id
+        WHERE rn = 1
+        ORDER BY created_on DESC, m.id DESC
+    """
+    return db.query(sql, event_ids)
+
+def get_taggings():
+    sql = "SELECT id, tag_id, event_id, user_id FROM Taggings"
+    return db.query(sql)
+
+def get_tags_for(event_ids):
+    placeholders = sql_placeholder(event_ids)
+    sql = f"SELECT t.event_id, t.tag_id, x.tag FROM Taggings t LEFT JOIN Tags x ON t.tag_id=x.id WHERE event_id IN ({placeholders})"
+    taggings = db.query(sql, event_ids)
+    return taggings
+
+def search_taggings(tag_ids):
+    placeholders = sql_placeholder(tag_ids)
+    sql = f"SELECT event_id FROM Taggings WHERE id IN ({placeholders})"
+    return db.query(sql, tag_ids)
+
+def get_seeings():
+    sql = "SELECT id, event_id, user_id FROM Seeings"
+    return db.query(sql)
+
+def get_seeings_for(event_ids):
+    placeholders = sql_placeholder(event_ids)
+    sql = f"SELECT s.event_id, s.user_id, u.username FROM Seeings s LEFT JOIN Users u ON s.user_id=u.id WHERE event_id IN ({placeholders})"
+    seeings = db.query(sql, event_ids)
+    return seeings
+
+def add_event(*args):
+    # This one is in db.py
+    return db.add_event(*args)
+
+def get_events():
+    sql = "SELECT id, movie, location, showtime FROM Events"
+    return db.query(sql)
+
+def search_events(movie=None, location=None,
+                  showtime_from=None, showtime_to=None, event_ids_from_messages_and_tags=[]):
+    conditions = []
+    params = []
+
+    if event_ids_from_messages_and_tags:
+        placeholders = sql_placeholder(event_ids_from_messages_and_tags)
+        conditions.append(f"id IN ({placeholders})")
+        params.extend(event_ids_from_messages_and_tags)
+
+    if movie:
+        conditions.append("movie LIKE ?")
+        params.append(f"%{movie}%")
+
+    if location:
+        conditions.append("location LIKE ?")
+        params.append(f"%{location}%")
+
+    if showtime_from and showtime_to:
+        conditions.append("showtime BETWEEN ? AND ?")
+        params.extend([showtime_from, showtime_to])
+    elif showtime_from or showtime_to:
+        raise ValueError("Anna aikavälille sekä alku- että loppuaika.")
+
+    sql = "SELECT id, movie, location, showtime FROM Events"
+    if conditions:
+        sql += " WHERE " + " AND ".join(conditions)
+
+    return db.query(sql, params)
+
+
+def search(movie=None, location=None, showtime_from=None, showtime_to=None, user=None, message=None, tags=None):
+    result_events = []
+
+    user_ids = []
+
+    event_ids_from_messages_and_tags = []
+
+    if message:
+        event_ids_from_messages_and_tags += search_messages(message)
+
+    if tags:
+        event_ids_from_messages_and_tags += search_taggings(tags)
+
+    event_ids_from_messages_and_tags = list(set(event_ids_from_messages_and_tags))
+
+    if user is not None:
+        user_ids = search_user_by_name_fragment(user) #TODO event_ids from user_ids vis a vis Seeings
+    
+    if movie or location or showtime_from or event_ids_from_messages_and_tags:
+        result_events += search_events(movie, location, showtime_from, showtime_to, event_ids_from_messages_and_tags) # event_id, movie, location, showtime
+
+    if not result_events:
+        result_events = get_events() # TODO: implement paging
+    
+    result_event_ids = [i[0] for i in result_events]
+
+    latest_messages = get_latest_messages_for(result_event_ids) # event_id, message, user_id
+    event_tag_tagname = get_tags_for(result_event_ids) # event_id, tag_id, tag
+    seeings = get_seeings_for(result_event_ids)
+
+
+    return result_events, latest_messages, event_tag_tagname, seeings

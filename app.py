@@ -4,14 +4,31 @@ import datetime as dt
 from flask import Flask
 from flask import abort, redirect, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
-import db
+import crud
 
 app = Flask(__name__)
 app.secret_key = config.secret_key
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    rich_events = crud.search()
+    tags = crud.get_tags()
+    return render_template("index.html", tags=tags, rich_events=rich_events)
+
+@app.route("/search", methods=["GET"])
+def search():
+    movie = request.args.get("movie", "").strip()
+    location = request.args.get("location", "").strip()
+    showtime_from = request.args.get("showtime_from", "").strip()
+    showtime_to = request.args.get("showtime_to", "").strip()
+    user = request.args.get("user", "").strip()
+    message = request.args.get("message", "").strip()
+    tags = request.args.getlist("tags")
+    result_events, latest_messages, event_tag_tagname, seeings = crud.search(movie, location, showtime_from, showtime_to, user, message, tags)
+    tags = crud.get_tags()
+    return render_template("index.html", tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, seeings=seeings)
+
+
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -21,8 +38,8 @@ def login():
     username = request.form["username"]
     password = request.form["password"]
 
-    sql = "SELECT id, password_hash FROM Users WHERE username = ?"
-    user_id, password_hash = db.query(sql, [username])[0]
+    
+    user_id, password_hash = crud.search_user_and_password(username)
 
     if check_password_hash(password_hash, password):
         session["username"] = username
@@ -48,10 +65,8 @@ def create_user():
     if password1 != password2:
         return "VIRHE: Salasanat eivät ole samat"
     password_hash = generate_password_hash(password1)
-
     try:
-        sql = "INSERT INTO Users (username, password_hash) VALUES (?,?)"
-        db.execute(sql, [username, password_hash])
+        crud.create_user(username, password_hash)
     except sqlite3.IntegrityError:
         return "VIRHE: Tunnus on jo valittu"
 
@@ -64,13 +79,8 @@ def profile():
 @app.route("/create/event", methods=["GET", "POST"])
 def create():
     if request.method=="GET":
-        sql_users = "SELECT id, username FROM Users"
-        sql_tags = "SELECT id, tag FROM Tags"
-        users = db.query(sql_users)
-        my_id_at = [u[0] for u in users].index(session["user_id"])
-        users.pop(my_id_at)
-        tags = db.query(sql_tags)
-        print(users)
+        users = crud.get_other_users()
+        tags = crud.get_tags()
         return render_template("create_event.html", users=users, tags=tags)
     
     movie = request.form["movie"]
@@ -78,9 +88,9 @@ def create():
     showtime = request.form["showtime"]
     users = [session["user_id"]]
     users += request.form.getlist("users")
-    list(set(users))
+    users = list(set(users)) # remove duplicates from the list just in case
     tags = request.form.getlist("tags")
     new_tag = request.form["new-tag"]
-    db.add_event(movie, location, showtime, users, tags, new_tag)
+    crud.add_event(movie, location, showtime, users, new_tag, tags)
 
     return redirect("/")
