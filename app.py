@@ -182,10 +182,9 @@ def create():
     movie = request.form["movie"].strip()
     location = request.form["location"].strip()
     showtime = request.form["showtime"].strip()
-    users = [session["user_id"]]
-    users += request.form.getlist("users")
-    users = list(set(users)) # remove duplicates from the list just in case
-    tags = request.form.getlist("tags")
+    users = [session["user_id"]] + [int(u) for u in request.form.getlist("users")]
+    users = list(dict.fromkeys(users))  # dedupe, keeping the creator (first) first
+    tags = [int(t) for t in request.form.getlist("tags")]
     new_tag = request.form["new-tag"].strip()
     crud.add_event(movie, location, showtime, users, new_tag, tags)
 

@@ -1,12 +1,13 @@
 # Nähdään elokuvissa -sivusto
 
-**Status 22.11.**
+**Status 28.11.**
 
-Sain tekoälyltä ihan poskettoman hauskan sivun, joka otettu käyttöön layoutissa. Siinä on viilattavaa.
-
-Sovellus ei vielä listaa elokuvia (etusivulla on staattiset "esimerkkikortit"), mutta uusien elokuvien lisäys onnistuu, ja hakee tietokannasta käyttäjien listan (poistettuna kirjautuneella käyttäjällä). Tagin voi valita listasta ja/tai kirjoittaa uuden. Siinä on joku bugi, että tietokantaan tuli tyhjä tagi.
-
-Poistin kaikki oudot härpäkkeet SQL-skeemasta. Palautan sinne tarkastukset myöhemmin. Nyt foreign keyn tarkastus on kommentoitu pois päältä.
+Enimmät ominaisuudet on jokseensakin toteutettu.
+-Näytöksen poistaminen pitää vielä toteuttaa
+-Koodin ylläpitoa voi helpottaa
+-Listausten järjestyksen voisi pystyä valitsemaan
+-Pyyntöjen oikeuksien tarkistamista tulee varmaan toteuttaa
+-Datan validointia pitää vielä toteuttaa
 
 
 **Kurssin tietokannat ja web-ohjelmointi kurssityö**
