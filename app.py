@@ -59,6 +59,8 @@ def login():
 @app.route("/logout")
 def logout():
     del session["username"]
+    del session["user_id"]
+    del session["csrf_token"]
     flash("Kirjauduit ulos")
     return redirect("/")
 
@@ -95,6 +97,50 @@ def profile(user_id):
     seeings = crud.get_seeings_for(event_ids) if event_ids else []
     user_messages = crud.get_messages_by_user(user_id)
     return render_template("profile.html", username=username, result_events=result_events, event_tag_tagname=event_tag_tagname, seeings=seeings, user_messages=user_messages)
+
+@app.route("/event/<int:event_id>", methods=["GET"])
+def event(event_id):
+    event = crud.get_event(event_id)
+    if not event:
+        abort(404)
+    movie, location, showtime = event[0][1], event[0][2], event[0][3]
+    event_tags = crud.get_event_tags_with_counts(event_id, session.get("user_id"))
+    comments = crud.get_messages_for_event(event_id)
+    seeings = crud.get_seeings_for([event_id])
+    all_tags = crud.get_tags()
+    return render_template("event.html", event_id=event_id, movie=movie, location=location,
+                           showtime=showtime, event_tags=event_tags, comments=comments,
+                           seeings=seeings, all_tags=all_tags)
+
+@app.route("/event/<int:event_id>/comment", methods=["POST"])
+def add_comment(event_id):
+    if "user_id" not in session:
+        return redirect("/login")
+    check_csrf()
+    message = request.form["message"].strip()
+    if message:
+        crud.add_message(event_id, session["user_id"], message)
+    return redirect(f"/event/{event_id}")
+
+@app.route("/event/<int:event_id>/tag", methods=["POST"])
+def add_tagging(event_id):
+    if "user_id" not in session:
+        return redirect("/login")
+    check_csrf()
+    tag_id = request.form.get("tag_id")
+    if tag_id:
+        crud.add_tagging(int(tag_id), event_id, session["user_id"])
+    return redirect(f"/event/{event_id}")
+
+@app.route("/event/<int:event_id>/untag", methods=["POST"])
+def remove_tagging(event_id):
+    if "user_id" not in session:
+        return redirect("/login")
+    check_csrf()
+    tag_id = request.form.get("tag_id")
+    if tag_id:
+        crud.remove_tagging(int(tag_id), event_id, session["user_id"])
+    return redirect(f"/event/{event_id}")
 
 @app.route("/events/create", methods=["GET", "POST"])
 def create():

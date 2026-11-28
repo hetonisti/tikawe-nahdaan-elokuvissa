@@ -27,7 +27,6 @@ def query(sql, params=[]):
 def add_event(movie, location, showtime, users, new_tag, tags=[]):
     created_on = datetime.now().strftime("%Y-%m-%dT%H%M")
 
-    # form fields arrive as strings; store ids as integers
     users = [int(u) for u in users]
     tags = [int(t) for t in tags]
 

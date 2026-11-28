@@ -99,7 +99,7 @@
     <article class="event-card">
       <header class="event-poster {{ loop.cycle('event-poster--green', 'event-poster--rust', 'event-poster--blue') }}">
         <span class="event-kicker">Elokuvakäynti</span>
-        <h3>{{ movie }}</h3>
+        <h3><a href="/event/{{ event_id }}">{{ movie }}</a></h3>
       </header>
 
       <div class="event-body">

@@ -1,10 +1,109 @@
 {% extends "layout.html" %}
 
-{% block title %}Tapahtuma{% endblock %}
+{% block title %}{{ movie }}{% endblock %}
 
 {% block content %}
 
+<main id="main" class="container">
+  <section class="search-panel page-panel" aria-labelledby="event-title">
+    <div class="section-heading">
+      <h2 id="event-title">{{ movie }}</h2>
+      <p>Elokuvakäynti #{{ event_id }}</p>
+    </div>
+    <dl class="event-meta">
+      <div>
+        <dt>Paikka</dt>
+        <dd>{{ location }}</dd>
+      </div>
+      <div>
+        <dt>Näytösaika</dt>
+        <dd>{{ showtime }}</dd>
+      </div>
+    </dl>
+    <p class="event-attendees">
+      <strong>Paikalla:</strong>
+      {% for s in seeings %}
+        {{ s[2] }}{% if not loop.last %}, {% endif %}
+      {% else %}
+        Ei merkittyjä osallistujia
+      {% endfor %}
+    </p>
+  </section>
 
+  <section class="events" aria-labelledby="tags-title">
+    <div class="section-heading events-heading">
+      <div><div class="eyebrow">Aihetunnisteet</div><h2 id="tags-title">Tagit</h2></div>
+    </div>
 
+    {% if event_tags %}
+    <ul class="event-tags tag-list">
+      {% for tag_id, tag, uses, mine in event_tags %}
+      <li class="event-tag-row">
+        {{ tag }} <span class="tag-count">{{ uses }}</span>
+        {% if session.user_id and mine %}
+        <form method="post" action="/event/{{ event_id }}/untag" class="tag-remove-form">
+          <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+          <input type="hidden" name="tag_id" value="{{ tag_id }}">
+          <button class="tag-remove-button" type="submit" aria-label="Poista oma tagisi: {{ tag }}">✕</button>
+        </form>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="event-empty">Ei vielä tageja.</p>
+    {% endif %}
+
+    {% if session.user_id %}
+    <form method="post" action="/event/{{ event_id }}/tag" class="tag-add-form">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+      <fieldset class="tags">
+        <legend>Lisää tagi</legend>
+        <div class="tag-options">
+          {% for tag in all_tags %}
+          <label class="tag-option"><input type="radio" name="tag_id" value="{{ tag[0] }}" required><span>{{ tag[1] }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <div class="search-actions">
+        <button class="primary-button" type="submit">Lisää tagi</button>
+      </div>
+    </form>
+    {% else %}
+    <p class="form-help"><a href="/login">Kirjaudu sisään</a> lisätäksesi tageja ja kommentteja.</p>
+    {% endif %}
+  </section>
+
+  <section class="events" aria-labelledby="comments-title">
+    <div class="section-heading events-heading">
+      <div><div class="eyebrow">Keskustelu</div><h2 id="comments-title">Kommentit</h2></div>
+      <p class="sample-label">Viimeisimmät ensin</p>
+    </div>
+
+    <div class="comment-list">
+      {% for m in comments %}
+      <figure class="event-comment">
+        <blockquote><p>“{{ m[5] }}”</p></blockquote>
+        <figcaption>— {{ m[3] }} · {{ m[4] }}</figcaption>
+      </figure>
+      {% else %}
+      <p class="event-empty">Ei vielä kommentteja.</p>
+      {% endfor %}
+    </div>
+
+    {% if session.user_id %}
+    <form method="post" action="/event/{{ event_id }}/comment" class="comment-form">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+      <div class="field">
+        <label for="message">Uusi kommentti</label>
+        <input id="message" name="message" type="text" maxlength="500" required>
+      </div>
+      <div class="search-actions">
+        <button class="primary-button" type="submit">Lähetä kommentti</button>
+      </div>
+    </form>
+    {% endif %}
+  </section>
+</main>
 
 {% endblock %}

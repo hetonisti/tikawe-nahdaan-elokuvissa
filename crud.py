@@ -1,3 +1,4 @@
+import datetime as dt
 import db
 from flask import session
 from utils import sql_placeholder
@@ -188,3 +189,48 @@ def get_messages_by_user(user_id):
         ORDER BY m.created_on DESC, m.id DESC
     """
     return db.query(sql, [user_id])
+
+def get_event(event_id):
+    sql = "SELECT id, movie, location, showtime FROM Events WHERE id = ?"
+    return db.query(sql, [event_id])
+
+def get_event_tags_with_counts(event_id, user_id):
+    sql = """
+        SELECT t.tag_id, x.tag,
+               COUNT(DISTINCT t.user_id) AS uses,
+               SUM(CASE WHEN t.user_id = ? THEN 1 ELSE 0 END) AS mine
+        FROM Taggings t
+        LEFT JOIN Tags x ON x.id = t.tag_id
+        WHERE t.event_id = ?
+        GROUP BY t.tag_id, x.tag
+        ORDER BY x.tag
+    """
+    return db.query(sql, [user_id, event_id])
+
+def get_messages_for_event(event_id):
+    sql = """
+        SELECT m.id, m.event_id, m.user_id, u.username, m.created_on, m.message
+        FROM Messages m
+        LEFT JOIN Users u ON u.id = m.user_id
+        WHERE m.event_id = ?
+        ORDER BY m.created_on DESC, m.id DESC
+    """
+    return db.query(sql, [event_id])
+
+def add_message(event_id, user_id, message):
+    created_on = dt.datetime.now().strftime("%Y-%m-%dT%H%M")
+    sql = "INSERT INTO Messages (event_id, user_id, created_on, message) VALUES (?, ?, ?, ?)"
+    return db.execute(sql, [event_id, user_id, created_on, message])
+
+def add_tagging(tag_id, event_id, user_id):
+    existing = db.query(
+        "SELECT id FROM Taggings WHERE tag_id = ? AND event_id = ? AND user_id = ?",
+        [tag_id, event_id, user_id])
+    if existing:
+        return  # already tagged by this user
+    sql = "INSERT INTO Taggings (tag_id, event_id, user_id) VALUES (?, ?, ?)"
+    return db.execute(sql, [tag_id, event_id, user_id])
+
+def remove_tagging(tag_id, event_id, user_id):
+    sql = "DELETE FROM Taggings WHERE tag_id = ? AND event_id = ? AND user_id = ?"
+    return db.execute(sql, [tag_id, event_id, user_id])
