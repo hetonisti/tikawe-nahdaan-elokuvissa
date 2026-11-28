@@ -5,7 +5,17 @@ from flask import Flask
 from flask import abort, flash, redirect, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 import secrets
-import crud
+import crud  # cross-table search orchestration
+from events import get_event, get_events_seen_by
+from messages import add_message, get_messages_by_user, get_messages_for_event
+from seeings import add_seeing, get_seeings_for, remove_seeing
+from tags import add_tagging, get_event_tags_with_counts, get_tags, get_tags_for, remove_tagging
+from users import (
+    create_user as create_user_in_db,  # app.py has its own create_user route function
+    get_other_users,
+    get_usernames_for,
+    search_user_and_password,
+)
 
 app = Flask(__name__)
 app.secret_key = config.secret_key
@@ -17,7 +27,7 @@ def check_csrf():
 @app.route("/")
 def index():
     result_events, latest_messages, event_tag_tagname, seeings = crud.search()
-    tags = crud.get_tags()
+    tags = get_tags()
     return render_template("index.html", tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, seeings=seeings)
 
 @app.route("/search", methods=["GET"])
@@ -30,7 +40,7 @@ def search():
     message = request.args.get("message", "").strip()
     tags = request.args.getlist("tags")
     result_events, latest_messages, event_tag_tagname, seeings = crud.search(movie, location, showtime_from, showtime_to, user, message, tags)
-    tags = crud.get_tags()
+    tags = get_tags()
     return render_template("index.html", tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, seeings=seeings)
 
 
@@ -44,7 +54,7 @@ def login():
     password = request.form["password"]
 
     
-    user_id, password_hash = crud.search_user_and_password(username)
+    user_id, password_hash = search_user_and_password(username)
 
     if check_password_hash(password_hash, password):
         session["username"] = username
@@ -78,7 +88,7 @@ def create_user():
         return redirect("signup")
     password_hash = generate_password_hash(password1)
     try:
-        crud.create_user(username, password_hash)
+        create_user_in_db(username, password_hash)
     except sqlite3.IntegrityError:
         flash("VIRHE: Tunnus on jo valittu")
         return redirect("/signup")
@@ -87,45 +97,45 @@ def create_user():
 
 @app.route("/profile/<int:user_id>", methods=["GET"])
 def profile(user_id):
-    users = crud.get_usernames_for([user_id])
+    users = get_usernames_for([user_id])
     if not users:
         abort(404)
     username = users[0][1]
-    result_events = crud.get_events_seen_by(user_id)
+    result_events = get_events_seen_by(user_id)
     event_ids = [event[0] for event in result_events]
-    event_tag_tagname = crud.get_tags_for(event_ids) if event_ids else []
-    seeings = crud.get_seeings_for(event_ids) if event_ids else []
-    user_messages = crud.get_messages_by_user(user_id)
+    event_tag_tagname = get_tags_for(event_ids) if event_ids else []
+    seeings = get_seeings_for(event_ids) if event_ids else []
+    user_messages = get_messages_by_user(user_id)
     return render_template("profile.html", username=username, result_events=result_events, event_tag_tagname=event_tag_tagname, seeings=seeings, user_messages=user_messages)
 
 @app.route("/event/<int:event_id>/see", methods=["POST"])
-def add_seeing(event_id):
+def add_event_seeing(event_id):
     if "user_id" not in session:
         return redirect("/login")
     check_csrf()
-    if crud.get_event(event_id):
-        crud.add_seeing(event_id, session["user_id"])
+    if get_event(event_id):
+        add_seeing(event_id, session["user_id"])
     return redirect(f"/event/{event_id}")
 
 @app.route("/event/<int:event_id>/unsee", methods=["POST"])
-def remove_seeing(event_id):
+def remove_event_seeing(event_id):
     if "user_id" not in session:
         return redirect("/login")
     check_csrf()
-    crud.remove_seeing(event_id, session["user_id"])
+    remove_seeing(event_id, session["user_id"])
     return redirect(f"/event/{event_id}")
 
 @app.route("/event/<int:event_id>", methods=["GET"])
 def event(event_id):
-    event = crud.get_event(event_id)
+    event = get_event(event_id)
     if not event:
         abort(404)
     movie, location, showtime = event[0][1], event[0][2], event[0][3]
-    event_tags = crud.get_event_tags_with_counts(event_id, session.get("user_id"))
-    comments = crud.get_messages_for_event(event_id)
-    seeings = crud.get_seeings_for([event_id])
+    event_tags = get_event_tags_with_counts(event_id, session.get("user_id"))
+    comments = get_messages_for_event(event_id)
+    seeings = get_seeings_for([event_id])
     my_seeing = any(s[1] == session.get("user_id") for s in seeings)
-    all_tags = crud.get_tags()
+    all_tags = get_tags()
     return render_template("event.html", event_id=event_id, movie=movie, location=location,
                            showtime=showtime, event_tags=event_tags, comments=comments,
                            seeings=seeings, my_seeing=my_seeing, all_tags=all_tags)
@@ -137,34 +147,34 @@ def add_comment(event_id):
     check_csrf()
     message = request.form["message"].strip()
     if message:
-        crud.add_message(event_id, session["user_id"], message)
+        add_message(event_id, session["user_id"], message)
     return redirect(f"/event/{event_id}")
 
 @app.route("/event/<int:event_id>/tag", methods=["POST"])
-def add_tagging(event_id):
+def add_event_tagging(event_id):
     if "user_id" not in session:
         return redirect("/login")
     check_csrf()
     tag_id = request.form.get("tag_id")
     if tag_id:
-        crud.add_tagging(int(tag_id), event_id, session["user_id"])
+        add_tagging(int(tag_id), event_id, session["user_id"])
     return redirect(f"/event/{event_id}")
 
 @app.route("/event/<int:event_id>/untag", methods=["POST"])
-def remove_tagging(event_id):
+def remove_event_tagging(event_id):
     if "user_id" not in session:
         return redirect("/login")
     check_csrf()
     tag_id = request.form.get("tag_id")
     if tag_id:
-        crud.remove_tagging(int(tag_id), event_id, session["user_id"])
+        remove_tagging(int(tag_id), event_id, session["user_id"])
     return redirect(f"/event/{event_id}")
 
 @app.route("/events/create", methods=["GET", "POST"])
 def create():
     if request.method=="GET":
-        users = crud.get_other_users()
-        tags = crud.get_tags()
+        users = get_other_users()
+        tags = get_tags()
         result_events, latest_messages, event_tag_tagname, seeings = crud.search()
         return render_template("create_event.html", users=users, tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, seeings=seeings)
 
