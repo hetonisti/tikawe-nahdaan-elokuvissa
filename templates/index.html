@@ -98,7 +98,7 @@
   {% for event_id, movie, location, showtime in result_events %}
     <article class="event-card">
       <header class="event-poster {{ loop.cycle('event-poster--green', 'event-poster--rust', 'event-poster--blue') }}">
-        <span class="event-kicker">Elokuvakäynti</span>
+        <span class="event-kicker">Näytös</span>
         <h3><a href="/event/{{ event_id }}">{{ movie }}</a></h3>
       </header>
 

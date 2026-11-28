@@ -98,6 +98,23 @@ def profile(user_id):
     user_messages = crud.get_messages_by_user(user_id)
     return render_template("profile.html", username=username, result_events=result_events, event_tag_tagname=event_tag_tagname, seeings=seeings, user_messages=user_messages)
 
+@app.route("/event/<int:event_id>/see", methods=["POST"])
+def add_seeing(event_id):
+    if "user_id" not in session:
+        return redirect("/login")
+    check_csrf()
+    if crud.get_event(event_id):
+        crud.add_seeing(event_id, session["user_id"])
+    return redirect(f"/event/{event_id}")
+
+@app.route("/event/<int:event_id>/unsee", methods=["POST"])
+def remove_seeing(event_id):
+    if "user_id" not in session:
+        return redirect("/login")
+    check_csrf()
+    crud.remove_seeing(event_id, session["user_id"])
+    return redirect(f"/event/{event_id}")
+
 @app.route("/event/<int:event_id>", methods=["GET"])
 def event(event_id):
     event = crud.get_event(event_id)
@@ -107,10 +124,11 @@ def event(event_id):
     event_tags = crud.get_event_tags_with_counts(event_id, session.get("user_id"))
     comments = crud.get_messages_for_event(event_id)
     seeings = crud.get_seeings_for([event_id])
+    my_seeing = any(s[1] == session.get("user_id") for s in seeings)
     all_tags = crud.get_tags()
     return render_template("event.html", event_id=event_id, movie=movie, location=location,
                            showtime=showtime, event_tags=event_tags, comments=comments,
-                           seeings=seeings, all_tags=all_tags)
+                           seeings=seeings, my_seeing=my_seeing, all_tags=all_tags)
 
 @app.route("/event/<int:event_id>/comment", methods=["POST"])
 def add_comment(event_id):

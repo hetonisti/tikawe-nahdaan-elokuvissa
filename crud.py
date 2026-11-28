@@ -234,3 +234,16 @@ def add_tagging(tag_id, event_id, user_id):
 def remove_tagging(tag_id, event_id, user_id):
     sql = "DELETE FROM Taggings WHERE tag_id = ? AND event_id = ? AND user_id = ?"
     return db.execute(sql, [tag_id, event_id, user_id])
+
+def add_seeing(event_id, user_id):
+    existing = db.query(
+        "SELECT id FROM Seeings WHERE event_id = ? AND user_id = ?",
+        [event_id, user_id])
+    if existing:
+        return  # already marked as seen
+    sql = "INSERT INTO Seeings (event_id, user_id) VALUES (?, ?)"
+    return db.execute(sql, [event_id, user_id])
+
+def remove_seeing(event_id, user_id):
+    sql = "DELETE FROM Seeings WHERE event_id = ? AND user_id = ?"
+    return db.execute(sql, [event_id, user_id])

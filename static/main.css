@@ -373,6 +373,12 @@
   margin-top: 24px;
 }
 
+.seeing-actions {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+}
+
 .comment-list {
   display: grid;
   gap: 12px;
