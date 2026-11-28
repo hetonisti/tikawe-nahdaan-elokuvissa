@@ -89,6 +89,11 @@ def get_seeings_for(event_ids):
     seeings = db.query(sql, event_ids)
     return seeings
 
+def search_seeings(user_ids):
+    placeholders = sql_placeholder(user_ids)
+    sql = f"SELECT event_id FROM Seeings WHERE user_id IN ({placeholders})"
+    return db.query(sql, user_ids)
+
 def add_event(*args):
     # This one is in db.py
     return db.add_event(*args)
@@ -124,30 +129,33 @@ def search_events(movie=None, location=None,
     sql = "SELECT id, movie, location, showtime FROM Events"
     if conditions:
         sql += " WHERE " + " AND ".join(conditions)
-
     return db.query(sql, params)
 
 
-def search(movie=None, location=None, showtime_from=None, showtime_to=None, user=None, message=None, tags=None):
+def search(movie=None, location=None, showtime_from=None, showtime_to=None, user=None, message=None, tags=None, user_id=None):
     result_events = []
 
     user_ids = []
 
-    event_ids_from_messages_and_tags = []
+    event_ids_from_messages_and_tags_and_users = []
+
+    if user:
+        user_ids += search_user_by_name_fragment(user) #TODO event_ids from user_ids vis a vis Seeings
+
+    if user_id:
+        user_ids.append(user_id)
+
+    if user_ids:
+        event_ids_from_messages_and_tags_and_users += [r[0] for r in search_seeings(user_ids)]
 
     if message:
-        event_ids_from_messages_and_tags += search_messages(message)
+        event_ids_from_messages_and_tags_and_users += [r[0] for r in search_messages(message)]
 
     if tags:
-        event_ids_from_messages_and_tags += search_taggings(tags)
-
-    event_ids_from_messages_and_tags = list(set(event_ids_from_messages_and_tags))
-
-    if user is not None:
-        user_ids = search_user_by_name_fragment(user) #TODO event_ids from user_ids vis a vis Seeings
+        event_ids_from_messages_and_tags_and_users += [r[0] for r in search_taggings(tags)]
     
-    if movie or location or showtime_from or event_ids_from_messages_and_tags:
-        result_events += search_events(movie, location, showtime_from, showtime_to, event_ids_from_messages_and_tags) # event_id, movie, location, showtime
+    if movie or location or showtime_from or event_ids_from_messages_and_tags_and_users:
+        result_events += search_events(movie, location, showtime_from, showtime_to, event_ids_from_messages_and_tags_and_users) # event_id, movie, location, showtime
 
     if not result_events:
         result_events = get_events() # TODO: implement paging

@@ -50,13 +50,16 @@ def login():
         session["username"] = username
         session["user_id"] = user_id
         session["csrf_token"] = secrets.token_hex(16)
+        flash("Kirjauduit sisään")
         return redirect("/")
     else:
-        return "VIRHE: Väärä tunnus tai salasana"
+        flash("VIRHE: Väärä tunnus tai salasana", "error")
+        return redirect("/login")
 
 @app.route("/logout")
 def logout():
     del session["username"]
+    flash("Kirjauduit ulos")
     return redirect("/")
 
 @app.route("/signup")
@@ -69,18 +72,22 @@ def create_user():
     password1 = request.form["password1"]
     password2 = request.form["password2"]
     if password1 != password2:
-        return "VIRHE: Salasanat eivät ole samat"
+        flash("VIRHE: Salasanat eivät ole samat")
+        return redirect("signup")
     password_hash = generate_password_hash(password1)
     try:
         crud.create_user(username, password_hash)
     except sqlite3.IntegrityError:
-        return "VIRHE: Tunnus on jo valittu"
+        flash("VIRHE: Tunnus on jo valittu")
+        return redirect("/signup")
 
     return "Tunnus luotu"
 
-@app.route("/profile")
-def profile():
-    return render_template("profile.html")
+@app.route("/profile/<int:user_id>", methods=["GET"])
+def profile(user_id):
+    username = crud.get_usernames_for([user_id])[0][1]
+    result_events, latest_messages, event_tag_tagname, seeings = crud.search(user_id=user_id)
+    return render_template("profile.html", username=username, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, seeings=seeings)
 
 @app.route("/events/create", methods=["GET", "POST"])
 def create():
@@ -101,6 +108,6 @@ def create():
     new_tag = request.form["new-tag"].strip()
     crud.add_event(movie, location, showtime, users, new_tag, tags)
 
-    flash(f"Lisäsit elokuvan {movie}", "message")
+    flash(f"Lisäsit elokuvan {movie}")
 
     return redirect("/")

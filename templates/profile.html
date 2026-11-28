@@ -3,6 +3,56 @@
 {% block title %}Haku{% endblock %}
 
 {% block content %}
+<h3>Käyttäjä: {{ username }}</h3>
+<div class="event-grid">
+  {% for event_id, movie, location, showtime in result_events %}
+    <article class="event-card">
+      <header class="event-poster {{ loop.cycle('event-poster--green', 'event-poster--rust', 'event-poster--blue') }}">
+        <span class="event-kicker">Elokuvakäynti</span>
+        <h3>{{ movie }}</h3>
+      </header>
 
+      <div class="event-body">
+        <dl class="event-meta">
+          <div>
+            <dt>Paikka</dt>
+            <dd>{{ location }}</dd>
+          </div>
+          <div>
+            <dt>Näytösaika</dt>
+            <dd>{{ showtime }}</dd>
+          </div>
+        </dl>
+
+        {% set event_tags = event_tag_tagname | selectattr('0', 'equalto', event_id) | list %}
+        {% if event_tags %}
+          <ul class="event-tags" aria-label="Aihetunnisteet">
+            {% for t in event_tags %}
+              <li>{{ t[2] }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+
+        <p class="event-attendees">
+          <strong>Paikalla:</strong>
+          {% for s in seeings if s[0] == event_id %}
+            {{ s[2] }}{% if not loop.last %}, {% endif %}
+          {% else %}
+            Ei merkittyjä osallistujia
+          {% endfor %}
+        </p>
+
+        {% for m in latest_messages if m[1] == event_id %}
+          <figure class="event-comment">
+            <blockquote><p>“{{ m[5] }}”</p></blockquote>
+            <figcaption>— {{ m[3] }}</figcaption>
+          </figure>
+        {% endfor %}
+      </div>
+    </article>
+  {% else %}
+    <p class="event-empty">Hakuehdoilla ei löytynyt elokuvakäyntejä. Kokeile vähentää rajauksia.</p>
+  {% endfor %}
+</div>
 
 {% endblock %}
