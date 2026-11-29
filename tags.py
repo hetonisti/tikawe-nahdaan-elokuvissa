@@ -32,8 +32,9 @@ def get_tags_for(event_ids):
     return taggings
 
 def search_taggings(tag_ids):
+    tag_ids = [int(tag_id) for tag_id in tag_ids]
     placeholders = sql_placeholder(tag_ids)
-    sql = f"SELECT event_id FROM Taggings WHERE id IN ({placeholders})"
+    sql = f"SELECT event_id FROM Taggings WHERE tag_id IN ({placeholders})"
     return db.query(sql, tag_ids)
 
 def get_event_tags_with_counts(event_id, user_id):

@@ -21,15 +21,13 @@
     </div>
     {% else %}
     <form action="/login" method="post">
-      <div class="search-grid">
-        <div class="field">
-          <label for="username">Käyttäjänimi</label>
-          <input id="username" name="username" type="text" autocapitalize="none" spellcheck="false">
-        </div>
-        <div class="field">
-          <label for="password">Salasana</label>
-          <input id="password" name="password" type="password">
-        </div>
+      <div class="field">
+        <label for="username">Käyttäjänimi</label>
+        <input id="username" name="username" type="text" autocapitalize="none" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="password">Salasana</label>
+        <input id="password" name="password" type="password">
       </div>
       <div class="search-bottom">
         <a class="reset-button" href="/signup">Ei tiliä? Rekisteröidy</a>

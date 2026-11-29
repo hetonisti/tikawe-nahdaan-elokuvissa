@@ -327,6 +327,10 @@
   max-width: 560px;
 }
 
+.page-panel--narrow .field + .field {
+  margin-top: 18px;
+}
+
 .info {
   margin: 0 0 24px;
   padding: 12px 16px;

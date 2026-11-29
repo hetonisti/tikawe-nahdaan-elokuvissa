@@ -93,7 +93,8 @@ def create_user():
         flash("VIRHE: Tunnus on jo valittu")
         return redirect("/signup")
 
-    return "Tunnus luotu"
+    flash("Tunnus luotu. Voit kirjautua sisään.")
+    return redirect("/login")
 
 @app.route("/profile/<int:user_id>", methods=["GET"])
 def profile(user_id):

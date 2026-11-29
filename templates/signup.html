@@ -1,22 +1,35 @@
 {% extends "layout.html" %}
 
-{% block title %}Haku{% endblock %}
+{% block title %}Rekisteröidy{% endblock %}
 
 {% block content %}
 
-<form action="/create/user" method="post">
-    <p>
-        Käyttäjänimi: <br/>
-        <input type="text" name="username" />
-    </p>
-    <p>
-        Salasana: <br/>
-        <input type="password" name="password1" />
-    </p>
-    <p>
-        Salasana uudestaan: <br/>
-        <input type="password" name="password2" />
-    </p>
-    <input type="submit" value="Lähetä" />
-</form>
+<main id="main" class="container">
+  <section class="search-panel page-panel page-panel--narrow" aria-labelledby="signup-title">
+    <div class="section-heading">
+      <h2 id="signup-title">Rekisteröidy</h2>
+      <p>Luo uusi tili ja aloita elokuvamatkasi.</p>
+    </div>
+
+    <form action="/create/user" method="post">
+      <div class="field">
+        <label for="username">Käyttäjänimi</label>
+        <input id="username" name="username" type="text" autocapitalize="none" spellcheck="false" required>
+      </div>
+      <div class="field">
+        <label for="password1">Salasana</label>
+        <input id="password1" name="password1" type="password" required>
+      </div>
+      <div class="field">
+        <label for="password2">Salasana uudestaan</label>
+        <input id="password2" name="password2" type="password" required>
+      </div>
+      <div class="search-bottom">
+        <a class="reset-button" href="/login">On sinulla jo tili? Kirjaudu</a>
+        <button class="primary-button" type="submit">Lähetä</button>
+      </div>
+    </form>
+  </section>
+</main>
+
 {% endblock %}

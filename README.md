@@ -1,9 +1,10 @@
 # Nähdään elokuvissa -sivusto
 
-**Status 28.11.**
+**Status 29.11.**
 
 Enimmät ominaisuudet on jokseensakin toteutettu.
--Näytöksen poistaminen pitää vielä toteuttaa
+-Näytöksen poistaminen ja muokkaaminen viiden minuutin aikarajalla pitää vielä toteuttaa
+-sivustuksen toteutus, ja suuren datamäärän tukeminen
 -Koodin ylläpitoa voi helpottaa
 -Listausten järjestyksen voisi pystyä valitsemaan
 -Pyyntöjen oikeuksien tarkistamista tulee varmaan toteuttaa
@@ -20,7 +21,7 @@ Käyttäjä voi kommentoida katsomiskertoja. Omia kommentteja voi muokata ja poi
 
 Käyttäjä voi lisätä itsensä johonkin katsomiskertaan, jos on sattunut samaan näytökseen.
 
-Koska katsomiskerrat ovat yhteisiä, niin niitä ei voi poistaa tai muokata miten sattuu. Kaikki alunperin tapahtumaan merkityt käyttäjät (mukaanlukien lisääjä) saa puolen tunnin ajan muokata tapahtumaa tai poistaa sen kokonaan. Muutoin käyttäjät voivat poistaa ainoastaan itsensä tapahtumasta. Kun viimeinen käyttäjä poistaa itsensä, myös katsomiskerta tuhoutuu.
+Koska katsomiskerrat ovat yhteisiä, niin niitä ei voi poistaa tai muokata miten sattuu. Kaikki alunperin tapahtumaan merkityt käyttäjät (mukaanlukien lisääjä) saa viiden minuutin ajan muokata tapahtumaa tai poistaa sen kokonaan. Muutoin käyttäjät voivat poistaa ainoastaan itsensä tapahtumasta. Kun viimeinen käyttäjä poistaa itsensä, myös katsomiskerta tuhoutuu.
 
 Katsomiskertoja voi selata ja hakea sijainnin, osallistujien, elokuvan, tägien, ja/tai kommenttien sisällön perusteella.
 
