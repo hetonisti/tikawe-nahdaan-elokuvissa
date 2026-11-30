@@ -42,12 +42,6 @@ sudo dnf install sqlite3
 ```
 
 
-Kun SQLite3 on asennettuna, luodaan tietokanta seuraavalla komennolla:
-```
-sqlite3 database.db < schema.sql
-```
-
-
 Ohjelman ajamiseen suositellaan virtuaaliympäristöä, joka luodaan seuraavasti:
 ```
 python3 -m venv venv
@@ -63,6 +57,11 @@ source venv/bin/activate
 Seuraavalla komennolla poistutaan virtuaaliympäristöstä:
 ```
 deactivate
+```
+
+Kun SQLite3 on asennettuna virtuaaliyhmpäristö päällä, voit luoda esimerkkidatalla populoidun tietokannan komennolla (jos haluat tyhjän tietokannan käytä komentoa "sqlite3 database.db < schema.sql"):
+```
+python3 init-db.py
 ```
 
 
