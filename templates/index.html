@@ -11,7 +11,7 @@
     <div class="hero-copy">
       <div class="eyebrow">Iso valkokangas. Yhteiset muistot.</div>
       <h1 id="hero-title">Hyvä elokuva.<br>Vielä parempi<br><em>yhdessä.</em></h1>
-      <p>Jokaisella elokuvakäynnillä on tarinansa. Löydä katsotut elokuvat, tutut nimimerkit ja kommentit, jotka jäävät elämään lopputekstien jälkeen.</p>
+      <p>Jokaisella elokuvakäynnillä on tarinansa. Löydä katsotut elokuvat, tutut nimimerkit ja viestit, jotka jäävät elämään lopputekstien jälkeen.</p>
       <div class="hero-note">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
         Elokuvateatterissa koetuille hetkille.
@@ -33,8 +33,7 @@
 
   <section class="panel" id="haku" aria-labelledby="search-title">
     <div class="section-heading">
-      <h2 id="search-title">Löydä näytös</h2>
-      <p>Yksi hakusana tai monta — sinä päätät.</p>
+      <h2 id="search-title">Haku</h2>
     </div>
     <form action="/search" method="get" aria-labelledby="search-title" aria-describedby="search-help">
       <div class="form-grid">
@@ -59,8 +58,12 @@
           <input id="user" name="user" type="text" placeholder="Esim. filmifani" maxlength="200" autocapitalize="none" spellcheck="false">
         </div>
         <div class="field comment-field">
-          <label for="message">Kommenttien sisältö</label>
+          <label for="message">Viestien sisältö</label>
           <input id="message" name="message" type="search" placeholder="Sana tai lause, joka jäi mieleen" maxlength="500">
+        </div>
+        <div class="field field-sort">
+          <label for="sort">Järjestys</label>
+          {% include "_sort_select.html" %}
         </div>
       </div>
       <div class="form-footer">
@@ -87,7 +90,7 @@
 
   <section class="page-section" id="tapahtumat" aria-labelledby="events-title">
     <div class="section-heading section-heading--page">
-      <div><div class="eyebrow">Valkokankaalta muistoihin</div><h2 id="events-title">Näytöksiä</h2></div>
+      <div><div class="eyebrow">Valkokankaalta muistoihin</div><h2 id="events-title">Näytökset</h2></div>
     </div>
     
 <div class="event-grid">

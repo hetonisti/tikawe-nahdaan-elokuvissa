@@ -14,6 +14,8 @@ from events import (
     delete_event as delete_event_in_db,
     search as search_in_db,  # cross-table search orchestration
     event_exists,
+    DEFAULT_SORT,
+    SORT_ORDERS,
 )
 from messages import add_message, get_messages_by_user, get_messages_for_event
 from viewings import add_viewing, get_viewing_user_ids, get_viewings_for, remove_viewing
@@ -33,11 +35,18 @@ def check_csrf():
     if request.form["csrf_token"] != session["csrf_token"]:
         abort(403)
 
+def pick_sort():
+    """Read the sort query param, falling back to the default for
+    missing or unknown values."""
+    sort = request.args.get("sort", DEFAULT_SORT)
+    return sort if sort in SORT_ORDERS else DEFAULT_SORT
+
 @app.route("/")
 def index():
-    result_events, latest_messages, event_tag_tagname, viewings = search_in_db()
+    sort = pick_sort()
+    result_events, latest_messages, event_tag_tagname, viewings = search_in_db(sort=sort)
     tags = get_tags()
-    return render_template("index.html", tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, viewings=viewings)
+    return render_template("index.html", tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, viewings=viewings, sort=sort)
 
 @app.route("/search", methods=["GET"])
 def search():
@@ -48,11 +57,10 @@ def search():
     user = request.args.get("user", "").strip()
     message = request.args.get("message", "").strip()
     tags = request.args.getlist("tags")
-    result_events, latest_messages, event_tag_tagname, viewings = search_in_db(movie, location, showtime_from, showtime_to, user, message, tags)
+    sort = pick_sort()
+    result_events, latest_messages, event_tag_tagname, viewings = search_in_db(movie, location, showtime_from, showtime_to, user, message, tags, sort=sort)
     tags = get_tags()
-    return render_template("index.html", tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, viewings=viewings)
-
-
+    return render_template("index.html", tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, viewings=viewings, sort=sort)
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -113,12 +121,13 @@ def profile(user_id):
     if not users:
         abort(404)
     username = users[0][1]
-    result_events = get_events_seen_by(user_id)
+    sort = pick_sort()
+    result_events = get_events_seen_by(user_id, sort)
     event_ids = [event[0] for event in result_events]
     event_tag_tagname = get_tags_for(event_ids) if event_ids else []
     viewings = get_viewings_for(event_ids) if event_ids else []
     user_messages = get_messages_by_user(user_id)
-    return render_template("profile.html", username=username, result_events=result_events, event_tag_tagname=event_tag_tagname, viewings=viewings, user_messages=user_messages)
+    return render_template("profile.html", username=username, user_id=user_id, result_events=result_events, event_tag_tagname=event_tag_tagname, viewings=viewings, user_messages=user_messages, sort=sort)
 
 @app.route("/event/<int:event_id>/see", methods=["POST"])
 def add_event_viewing(event_id):

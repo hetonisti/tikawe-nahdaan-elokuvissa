@@ -7,26 +7,39 @@ import viewings as viewings_table
 import tags as tags_table
 from utils import sql_placeholder
 
+# Whitelisted ORDER BY clauses for the sort selector on the front page.
+SORT_ORDERS = {
+    "showtime_asc": "showtime ASC, id ASC",
+    "showtime_desc": "showtime DESC, id DESC",
+    "added_desc": "id DESC",
+    "movie": "movie COLLATE NOCASE ASC, showtime ASC",
+    "movie_desc": "movie COLLATE NOCASE DESC, showtime DESC",
+}
+DEFAULT_SORT = "added_desc"
+
+def sort_order(sort):
+    return SORT_ORDERS.get(sort, SORT_ORDERS[DEFAULT_SORT])
+
 def get_event(event_id):
     sql = "SELECT id, movie, location, showtime FROM Events WHERE id = ?"
     return db.query(sql, [event_id])
 
-def get_events():
-    sql = "SELECT id, movie, location, showtime FROM Events"
+def get_events(sort=DEFAULT_SORT):
+    sql = f"SELECT id, movie, location, showtime FROM Events ORDER BY {sort_order(sort)}"
     return db.query(sql)
 
-def get_events_seen_by(user_id):
-    sql = """
-        SELECT e.id, e.movie, e.location, e.showtime
-        FROM Events e
-        JOIN Viewings s ON s.event_id = e.id
-        WHERE s.user_id = ?
-        ORDER BY e.showtime DESC
+def get_events_seen_by(user_id, sort=DEFAULT_SORT):
+    sql = f"""
+        SELECT id, movie, location, showtime
+        FROM Events
+        WHERE id IN (SELECT event_id FROM Viewings WHERE user_id = ?)
+        ORDER BY {sort_order(sort)}
     """
     return db.query(sql, [user_id])
 
 def search_events(movie=None, location=None,
-                  showtime_from=None, showtime_to=None, event_ids_from_messages_and_tags=[]):
+                  showtime_from=None, showtime_to=None, event_ids_from_messages_and_tags=[],
+                  sort=DEFAULT_SORT):
     conditions = []
     params = []
 
@@ -52,6 +65,7 @@ def search_events(movie=None, location=None,
     sql = "SELECT id, movie, location, showtime FROM Events"
     if conditions:
         sql += " WHERE " + " AND ".join(conditions)
+    sql += f" ORDER BY {sort_order(sort)}"
     return db.query(sql, params)
 
 def event_exists(movie, location, showtime):
@@ -88,7 +102,7 @@ def add_event(movie, location, showtime, users, new_tag, tags=None):
 
     return event_id
 
-def search(movie=None, location=None, showtime_from=None, showtime_to=None, user=None, message=None, tags=None, user_id=None):
+def search(movie=None, location=None, showtime_from=None, showtime_to=None, user=None, message=None, tags=None, user_id=None, sort=DEFAULT_SORT):
     result_events = []
 
     user_ids = []
@@ -111,10 +125,10 @@ def search(movie=None, location=None, showtime_from=None, showtime_to=None, user
         event_ids_from_messages_and_tags_and_users += [r[0] for r in tags_table.search_taggings(tags)]
 
     if movie or location or showtime_from or event_ids_from_messages_and_tags_and_users:
-        result_events += search_events(movie, location, showtime_from, showtime_to, event_ids_from_messages_and_tags_and_users) # event_id, movie, location, showtime
+        result_events += search_events(movie, location, showtime_from, showtime_to, event_ids_from_messages_and_tags_and_users, sort) # event_id, movie, location, showtime
 
     if not result_events:
-        result_events = get_events() # TODO: implement paging
+        result_events = get_events(sort) # TODO: implement paging
 
     result_event_ids = [i[0] for i in result_events]
 

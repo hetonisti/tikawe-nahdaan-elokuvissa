@@ -8,18 +8,24 @@
   <section class="panel page-panel" aria-labelledby="profile-title">
     <div class="section-heading">
       <h2 id="profile-title">{{ username }}</h2>
-      <p>Käyttäjän elokuvakäynnit ja kommentit</p>
+      <p>Käyttäjän elokuvakäynnit ja viestit</p>
     </div>
     <p class="event-attendees">
       <strong>{{ result_events|length }}</strong> elokuvakäyntiä ·
-      <strong>{{ user_messages|length }}</strong> kommenttia
+      <strong>{{ user_messages|length }}</strong> viestiä
     </p>
   </section>
 
-  <section class="page-section" id="kayynnit" aria-labelledby="seen-title">
-    <div class="section-heading section-heading--page">
-      <div><div class="eyebrow">Valkokankaalta muistoihin</div><h2 id="seen-title">Elokuvakäynnit</h2></div>
-      <p class="note-pill">Uusimmat ensin</p>
+  <section class="page-section" aria-labelledby="seen-title">
+    <div class="panel controls-panel">
+      <div class="section-heading section-heading--page">
+        <div><h2 id="seen-title">Elokuvakäynnit</h2></div>
+      </div>
+      <form action="/profile/{{ user_id }}" method="get" class="sort-form">
+        <label for="sort">Järjestys</label>
+        {% include "_sort_select.html" %}
+        <button class="primary-button" type="submit">Järjestä</button>
+      </form>
     </div>
     <div class="event-grid">
       {% for event_id, movie, location, showtime in result_events %}
@@ -66,10 +72,9 @@
     </div>
   </section>
 
-  <section class="page-section" id="kommentit" aria-labelledby="comments-title">
+  <section class="panel page-panel" aria-labelledby="comments-title">
     <div class="section-heading section-heading--page">
-      <div><div class="eyebrow">Puheenvuoroja</div><h2 id="comments-title">Kommentit</h2></div>
-      <p class="note-pill">Viimeisimmät ensin</p>
+      <div><h2 id="comments-title">Viestit</h2></div>
     </div>
     <div class="event-grid">
       {% for m in user_messages %}
@@ -78,7 +83,7 @@
           <figcaption>— {{ m[3] }} · {{ m[6] }}</figcaption>
         </figure>
       {% else %}
-        <p class="event-empty">Ei vielä kommentteja.</p>
+        <p class="event-empty">Ei vielä viestejä.</p>
       {% endfor %}
     </div>
   </section>
