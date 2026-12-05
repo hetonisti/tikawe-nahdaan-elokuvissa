@@ -5,8 +5,12 @@ from flask import Flask
 from flask import abort, flash, redirect, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 import secrets
-import crud  # cross-table search orchestration
-from events import get_event, get_events_seen_by
+from events import (
+    add_event as add_event_in_db,
+    get_event,
+    get_events_seen_by,
+    search as search_in_db,  # cross-table search orchestration
+)
 from messages import add_message, get_messages_by_user, get_messages_for_event
 from seeings import add_seeing, get_seeings_for, remove_seeing
 from tags import add_tagging, get_event_tags_with_counts, get_or_create_tag, get_tags, get_tags_for, remove_tagging
@@ -26,7 +30,7 @@ def check_csrf():
 
 @app.route("/")
 def index():
-    result_events, latest_messages, event_tag_tagname, seeings = crud.search()
+    result_events, latest_messages, event_tag_tagname, seeings = search_in_db()
     tags = get_tags()
     return render_template("index.html", tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, seeings=seeings)
 
@@ -39,7 +43,7 @@ def search():
     user = request.args.get("user", "").strip()
     message = request.args.get("message", "").strip()
     tags = request.args.getlist("tags")
-    result_events, latest_messages, event_tag_tagname, seeings = crud.search(movie, location, showtime_from, showtime_to, user, message, tags)
+    result_events, latest_messages, event_tag_tagname, seeings = search_in_db(movie, location, showtime_from, showtime_to, user, message, tags)
     tags = get_tags()
     return render_template("index.html", tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, seeings=seeings)
 
@@ -179,7 +183,7 @@ def create():
     if request.method=="GET":
         users = get_other_users()
         tags = get_tags()
-        result_events, latest_messages, event_tag_tagname, seeings = crud.search()
+        result_events, latest_messages, event_tag_tagname, seeings = search_in_db()
         return render_template("create_event.html", users=users, tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, seeings=seeings)
 
     check_csrf()
@@ -190,7 +194,7 @@ def create():
     users = list(dict.fromkeys(users))  # dedupe, keeping the creator (first) first
     tags = [int(t) for t in request.form.getlist("tags")]
     new_tag = request.form["new-tag"].strip()
-    crud.add_event(movie, location, showtime, users, new_tag, tags)
+    add_event_in_db(movie, location, showtime, users, new_tag, tags)
 
     flash(f"Lisäsit elokuvan {movie}")
 
