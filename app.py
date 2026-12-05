@@ -7,15 +7,19 @@ from werkzeug.security import check_password_hash, generate_password_hash
 import secrets
 from events import (
     add_event as add_event_in_db,
+    can_user_modify,
     get_event,
     get_events_seen_by,
+    update_event,
+    delete_event as delete_event_in_db,
     search as search_in_db,  # cross-table search orchestration
 )
 from messages import add_message, get_messages_by_user, get_messages_for_event
-from viewings import add_viewing, get_viewings_for, remove_viewing
+from viewings import add_viewing, get_viewing_user_ids, get_viewings_for, remove_viewing
 from tags import add_tagging, get_event_tags_with_counts, get_or_create_tag, get_tags, get_tags_for, remove_tagging
 from users import (
     create_user as create_user_in_db,  # app.py has its own create_user route function
+    get_all_users,
     get_other_users,
     get_usernames_for,
     search_user_and_password,
@@ -141,9 +145,81 @@ def event(event_id):
     viewings = get_viewings_for([event_id])
     my_viewing = any(s[1] == session.get("user_id") for s in viewings)
     all_tags = get_tags()
+    can_edit = "user_id" in session and can_user_modify(event_id, session["user_id"])
     return render_template("event.html", event_id=event_id, movie=movie, location=location,
                            showtime=showtime, event_tags=event_tags, comments=comments,
-                           viewings=viewings, my_viewing=my_viewing, all_tags=all_tags)
+                           viewings=viewings, my_viewing=my_viewing, all_tags=all_tags,
+                           can_edit=can_edit)
+
+@app.route("/event/<int:event_id>/edit", methods=["GET"])
+def edit_event_form(event_id):
+    if "user_id" not in session:
+        return redirect("/login")
+    event = get_event(event_id)
+    if not event:
+        abort(404)
+    if not can_user_modify(event_id, session["user_id"]):
+        flash("Vain näytökseen alunperin merkitty käyttäjä voi muokata sitä viiden minuutin sisällä luomisesta.")
+        return redirect(f"/event/{event_id}")
+    users = get_all_users()
+    viewing_user_ids = get_viewing_user_ids(event_id)
+    viewing_user_ids_set = set(viewing_user_ids)
+    viewing_users = [u for u in users if u[0] in viewing_user_ids_set]
+    users_without_viewing = [u for u in users if u[0] not in viewing_user_ids_set]
+    return render_template("edit.html", event_id=event_id,
+                           movie=event[0][1], location=event[0][2], showtime=event[0][3],
+                           viewing_users=viewing_users, users_without_viewing=users_without_viewing)
+
+@app.route("/event/<int:event_id>/edit", methods=["POST"])
+def edit_event(event_id):
+    if "user_id" not in session:
+        return redirect("/login")
+    check_csrf()
+    if not can_user_modify(event_id, session["user_id"]):
+        flash("Muokkausaika on päättynyt tai sinulla ei ole siihen oikeutta.")
+        return redirect(f"/event/{event_id}")
+    movie = request.form["movie"].strip()
+    location = request.form["location"].strip()
+    showtime = request.form["showtime"].strip()
+    if not movie or not location or not showtime:
+        flash("VIRHE: Nimi, paikka ja näytösaika vaaditaan.")
+        return redirect(f"/event/{event_id}/edit")
+    update_event(event_id, movie, location, showtime)
+    kept_ids = {int(u) for u in request.form.getlist("viewings")}
+    for user_id in get_viewing_user_ids(event_id):
+        if user_id not in kept_ids:
+            remove_viewing(event_id, user_id)
+    flash(f"Muokkasit tapahtumaa {movie}")
+    return redirect(f"/event/{event_id}")
+
+@app.route("/event/<int:event_id>/add-viewer", methods=["POST"])
+def add_event_viewer(event_id):
+    if "user_id" not in session:
+        return redirect("/login")
+    check_csrf()
+    if not can_user_modify(event_id, session["user_id"]):
+        flash("Muokkausaika on päättynyt tai sinulla ei ole siihen oikeutta.")
+        return redirect(f"/event/{event_id}")
+    user_id = request.form.get("user_id")
+    if user_id:
+        add_viewing(event_id, int(user_id))
+    return redirect(f"/event/{event_id}/edit")
+
+@app.route("/event/<int:event_id>/delete", methods=["POST"])
+def delete_event_route(event_id):
+    if "user_id" not in session:
+        return redirect("/login")
+    check_csrf()
+    event = get_event(event_id)
+    if not event:
+        abort(404)
+    if not can_user_modify(event_id, session["user_id"]):
+        flash("Muokkausaika on päättynyt tai sinulla ei ole siihen oikeutta.")
+        return redirect(f"/event/{event_id}")
+    movie_name = event[0][1]
+    delete_event_in_db(event_id)
+    flash(f"Poistit tapahtuman {movie_name}")
+    return redirect("/")
 
 @app.route("/event/<int:event_id>/comment", methods=["POST"])
 def add_comment(event_id):

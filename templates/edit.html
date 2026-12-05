@@ -1,0 +1,65 @@
+{% extends "layout.html" %}
+
+{% block title %}Muokkaa näytöstä{% endblock %}
+
+{% block content %}
+
+<main id="main" class="container">
+  <section class="search-panel page-panel page-panel--narrow" aria-labelledby="edit-title">
+    <div class="section-heading">
+      <h2 id="edit-title">Muokkaa näytöstä</h2>
+      <p>Muokkaus on mahdollista viisi minuuttia tapahtuman luomisesta.</p>
+    </div>
+
+    <form method="post" action="/event/{{ event_id }}/edit">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+      <div class="field">
+        <label for="movie">Elokuvan nimi</label>
+        <input id="movie" name="movie" type="text" value="{{ movie }}" maxlength="200" required>
+      </div>
+      <div class="field">
+        <label for="location">Paikka</label>
+        <input id="location" name="location" type="text" value="{{ location }}" maxlength="200" required>
+      </div>
+      <div class="field">
+        <label for="showtime">Näytösaika</label>
+        <input id="showtime" name="showtime" type="datetime-local" value="{{ showtime }}" required>
+      </div>
+      <fieldset class="tags">
+        <legend>Paikalla olleet — poista valinta poistaaksesi käyttäjän näytöksestä</legend>
+        <div class="tag-options">
+          {% for user in viewing_users %}
+          <label class="tag-option"><input type="checkbox" name="viewings" value="{{ user[0] }}" checked><span>{{ user[1] }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <div class="search-actions">
+        <button class="primary-button" type="submit">Tallenna muutokset</button>
+      </div>
+    </form>
+
+    {% if users_without_viewing %}
+    <form method="post" action="/event/{{ event_id }}/add-viewer" class="add-viewer-form">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+      <label class="add-viewer-label" for="add-user">Lisää katsoja</label>
+      <select id="add-user" name="user_id" required>
+        <option value="" disabled selected>Valitse käyttäjä</option>
+        {% for user in users_without_viewing %}
+        <option value="{{ user[0] }}">{{ user[1] }}</option>
+        {% endfor %}
+      </select>
+      <button class="primary-button" type="submit">Lisää</button>
+    </form>
+    {% else %}
+    <p class="event-empty">Kaikki käyttäjät näkivät elokuvan.</p>
+    {% endif %}
+
+    <form method="post" action="/event/{{ event_id }}/delete" class="delete-event-form">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+      <button class="primary-button danger-button" type="submit">Poista tapahtuma</button>
+      <span class="delete-event-hint">Poistaa näytöksen.</span>
+    </form>
+  </section>
+</main>
+
+{% endblock %}

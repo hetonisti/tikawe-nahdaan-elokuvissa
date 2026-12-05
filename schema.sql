@@ -10,9 +10,38 @@ CREATE TABLE Events (
     location TEXT NOT NULL,
     showtime DATETIME NOT NULL,
     created_on DATETIME NOT NULL,
-    
+    can_modify INTEGER NOT NULL DEFAULT 1,
+
     UNIQUE (movie, location, showtime)
 );
+
+-- Events older than 5 minutes lose their modify rights.
+-- SQLite has no timed triggers, so this runs on Events writes.
+CREATE TRIGGER Events_expire_after_insert AFTER INSERT ON Events
+BEGIN
+    UPDATE Events
+    SET can_modify = 0
+    WHERE can_modify = 1
+      AND created_on <= strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime', '-5 minutes');
+    DELETE FROM Can_modify_event
+    WHERE event_id IN (
+        SELECT id FROM Events
+        WHERE created_on <= strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime', '-5 minutes')
+    );
+END;
+
+CREATE TRIGGER Events_expire_after_update AFTER UPDATE ON Events
+BEGIN
+    UPDATE Events
+    SET can_modify = 0
+    WHERE can_modify = 1
+      AND created_on <= strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime', '-5 minutes');
+    DELETE FROM Can_modify_event
+    WHERE event_id IN (
+        SELECT id FROM Events
+        WHERE created_on <= strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime', '-5 minutes')
+    );
+END;
 
 CREATE TABLE Can_modify_event (
     id INTEGER PRIMARY KEY,

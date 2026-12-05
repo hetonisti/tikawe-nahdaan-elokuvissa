@@ -9,6 +9,9 @@
     <div class="section-heading">
       <h2 id="event-title">{{ movie }}</h2>
       <p>Näytös #{{ event_id }}</p>
+      {% if can_edit %}
+      <a class="reset-button" href="/event/{{ event_id }}/edit">Muokkaa näytöstä</a>
+      {% endif %}
     </div>
     <dl class="event-meta">
       <div>

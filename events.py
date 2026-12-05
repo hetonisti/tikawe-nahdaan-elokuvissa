@@ -59,7 +59,7 @@ def add_event(movie, location, showtime, users, new_tag, tags=None):
     in one transaction. Form-derived ids arrive as strings."""
     users = [int(u) for u in users]
     tags = [int(t) for t in tags] if tags else []
-    created_on = dt.datetime.now().strftime("%Y-%m-%dT%H%M")
+    created_on = dt.datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
 
     with db.transaction() as con:
         result = con.execute(
@@ -74,11 +74,11 @@ def add_event(movie, location, showtime, users, new_tag, tags=None):
         for user_id in users:
             con.execute("INSERT INTO Viewings (event_id, user_id) VALUES (?, ?)",
                         [event_id, user_id])
+            con.execute("INSERT INTO Can_modify_event (event_id, user_id) VALUES (?, ?)",
+                        [event_id, user_id])
         for tag_id in tags:
             con.execute("INSERT INTO Taggings (tag_id, event_id, user_id) VALUES (?, ?, ?)",
                         [tag_id, event_id, users[0]])
-        con.execute("INSERT INTO Can_modify_event (event_id, user_id) VALUES (?, ?)",
-                    [event_id, users[0]])
 
     return event_id
 
@@ -117,3 +117,31 @@ def search(movie=None, location=None, showtime_from=None, showtime_to=None, user
     viewings = viewings_table.get_viewings_for(result_event_ids)
 
     return result_events, latest_messages, event_tag_tagname, viewings
+
+def can_user_modify(event_id, user_id):
+    """True if user_id has modify rights for the event, can_modify is still 1,
+    and less than five minutes has passed since created_on."""
+    rows = db.query(
+        "SELECT e.can_modify, e.created_on FROM Events e "
+        "JOIN Can_modify_event c ON c.event_id = e.id "
+        "WHERE e.id = ? AND c.user_id = ?", [event_id, user_id])
+    if not rows or rows[0]["can_modify"] != 1:
+        return False
+    try:
+        created = dt.datetime.strptime(rows[0]["created_on"], "%Y-%m-%dT%H:%M:%S")
+    except ValueError:
+        return False
+    return dt.datetime.now() - created <= dt.timedelta(minutes=5)
+
+def update_event(event_id, movie, location, showtime):
+    sql = "UPDATE Events SET movie = ?, location = ?, showtime = ? WHERE id = ?"
+    return db.execute(sql, [movie, location, showtime, event_id])
+
+def delete_event(event_id):
+    """Delete an event and every row referencing it."""
+    with db.transaction() as con:
+        con.execute("DELETE FROM Taggings WHERE event_id = ?", [event_id])
+        con.execute("DELETE FROM Viewings WHERE event_id = ?", [event_id])
+        con.execute("DELETE FROM Can_modify_event WHERE event_id = ?", [event_id])
+        con.execute("DELETE FROM Messages WHERE event_id = ?", [event_id])
+        con.execute("DELETE FROM Events WHERE id = ?", [event_id])

@@ -10,6 +10,7 @@ and fills it with users, events, viewings, tags, taggings and messages.
 The user passwords are freshly hashed, so they differ from the original
 database: every seeded user's password is "salasana".
 """
+import datetime as dt
 import os
 import sqlite3
 import sys
@@ -45,10 +46,21 @@ EVENTS = [
     (13, "You can see everything", "Tennispalatsi ISENSE", "2026-11-25T21:15"),
 ]
 
-# event_id, user_id
+# event_id, user_id — every user added to the event at creation gets modify rights
 CAN_MODIFY_EVENT = [
-    (1, 1), (2, 1), (3, 1), (4, 1), (5, 3), (6, 1), (7, 1),
-    (8, 1), (9, 1), (10, 1), (11, 1), (12, 1), (13, 4),
+    (1, 1), (1, 2), (1, 3),
+    (2, 1), (2, 2),
+    (3, 1),
+    (4, 1), (4, 2), (4, 3), (4, 4),
+    (5, 1), (5, 3),
+    (6, 1), (6, 2),
+    (7, 1), (7, 2),
+    (8, 1), (8, 2),
+    (9, 1), (9, 3),
+    (10, 1),
+    (11, 1), (11, 2),
+    (12, 1), (12, 2), (12, 3),
+    (13, 2), (13, 4),
 ]
 
 # event_id, user_id
@@ -99,7 +111,9 @@ MESSAGES = [
     (1, 1, "2026-11-28T21:04", "lol hei! :D"),
 ]
 
-CREATED_ON = "2026-11-28T19:00"
+# created_on is "now" so the expiry trigger (5 min after created_on)
+# does not wipe Can_modify_event for the freshly seeded events.
+CREATED_ON = dt.datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
 
 
 def main():

@@ -28,3 +28,7 @@ def add_viewing(event_id, user_id):
 def remove_viewing(event_id, user_id):
     sql = "DELETE FROM Viewings WHERE event_id = ? AND user_id = ?"
     return db.execute(sql, [event_id, user_id])
+
+def get_viewing_user_ids(event_id):
+    sql = "SELECT user_id FROM Viewings WHERE event_id = ?"
+    return [r[0] for r in db.query(sql, [event_id])]

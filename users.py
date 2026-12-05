@@ -26,3 +26,7 @@ def get_other_users():
         my_id_at = [u[0] for u in users].index(session["user_id"])
         users.pop(my_id_at)
     return users
+
+def get_all_users():
+    sql = "SELECT id, username FROM Users"
+    return db.query(sql)
