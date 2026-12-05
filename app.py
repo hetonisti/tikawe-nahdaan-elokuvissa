@@ -295,8 +295,7 @@ def create():
             return redirect("/")
         users = get_other_users()
         tags = get_tags()
-        result_events, latest_messages, event_tag_tagname, viewings = search_in_db()
-        return render_template("create_event.html", users=users, tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, viewings=viewings)
+        return render_template("create_event.html", users=users, tags=tags)
 
     check_csrf()
     movie = request.form["movie"].strip()
