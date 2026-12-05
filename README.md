@@ -1,14 +1,13 @@
 # Nähdään elokuvissa -sivusto
 
-**Status 29.11.**
+**Status 5.12.**
 
-Enimmät ominaisuudet on jokseensakin toteutettu.
--Näytöksen poistaminen ja muokkaaminen viiden minuutin aikarajalla pitää vielä toteuttaa
--sivustuksen toteutus, ja suuren datamäärän tukeminen
--Koodin ylläpitoa voi helpottaa
--Listausten järjestyksen voisi pystyä valitsemaan
--Pyyntöjen oikeuksien tarkistamista tulee varmaan toteuttaa
--Datan validointia pitää vielä toteuttaa
+Uusimpia toteutettuja ominaisuuksia:
+-Näytöksen poistaminen ja muokkaaminen viiden minuutin aikarajalla (vain alunperin liitettyjen käyttäjien toimesta)
+-Sivustuksen toteutus, ja suuren datamäärän tukeminen. Vielä voisi testata todella suurella datamäärällä
+-Stylesheet refaktoroitu
+-Näytösten järjestyksen pystyy valitsemaan
+-Pyyntöjen ja datan validointia toteutettu jonkin verran.
 
 
 **Kurssin tietokannat ja web-ohjelmointi kurssityö**

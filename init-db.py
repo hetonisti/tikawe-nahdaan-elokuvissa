@@ -1,17 +1,24 @@
-"""Initialize a new database with schema and seed data similar to the current one.
+"""Initialize a new database with a large amount of test data.
 
 Usage:
     venv/bin/python init-db.py [database_file]
     or in (venv): python3 init-db.py [database_file]
 
 Creates the given database file (default: database.db), runs schema.sql,
-and fills it with users, events, viewings, tags, taggings and messages.
+and fills it with bulk data for testing purposes:
 
-The user passwords are freshly hashed, so they differ from the original
-database: every seeded user's password is "salasana".
+    - 300 users, all with the password "123"
+    - 3000 events built from 15 recycled movie names with running numbers
+    - 50 tags, with 1-3 taggings per event
+    - 2-5 viewers per event (who also get modify rights)
+    - messages on every fifth event
+
+The data is generated deterministically (fixed random seed), so re-running
+the script produces the same database every time.
 """
 import datetime as dt
 import os
+import random
 import sqlite3
 import sys
 
@@ -19,101 +26,50 @@ from werkzeug.security import generate_password_hash
 
 SCHEMA_FILE = "schema.sql"
 
-# id, username, password (hashed on insert)
-USERS = [
-    (1, "herra", "salasana"),
-    (2, "kana", "salasana"),
-    (3, "tipu", "salasana"),
-    (4, "loordi", "salasana"),
-    (5, "kreivi", "salasana"),
-    (6, "kreivi2", "salasana"),
+NUM_USERS = 300
+MOVIE_NAMES = [
+    "Dyyni", "Rounders - Ässä hihassa", "Laskettelukeskus",
+    "Persikanpoimijoiden kylä", "Dead Air - Ilman käsiä", "Kalman kyydissä",
+    "Rakkautta ilman rajoja", "Kong - Kuninkaan paluu", "Remonttireiskan tyyliin",
+    "Kovat korstot", "Raisua kyytiä", "You can see everything",
+    "Hiljaisuuden joka kattaa", "Viimeinen dina", "Aamun ratsumiehet",
 ]
-
-# id, movie, location, showtime
-EVENTS = [
-    (1, "Dyyni", "Tennispalatsi ISENSE", "2012-12-12T20:15"),
-    (2, "Rounders - Ässä hihassa", "Tennispalatsi 15", "2023-12-12T12:00"),
-    (3, "Laskettelukeskus", "Tennistapatsi ISENSE", "2024-02-20T22:02"),
-    (4, "Persikanpoimijoiden kylä", "Gilda 2", "2026-11-23T13:15"),
-    (5, "Dead Air - Ilman käsiä", "Kinopalatsi 4", "2025-12-10T12:00"),
-    (6, "Kalman kyydissä", "Gilda 1", "2021-11-20T23:00"),
-    (7, "Rakkautta ilman rajoja", "IMAX", "2025-02-14T19:00"),
-    (8, "Kong - Kuninkaan paluu", "Tennispalatsi ISENSE", "2026-12-13T20:00"),
-    (9, "Remonttireiskan tyyliin", "Kinopalatsi 4", "1999-10-10T20:00"),
-    (10, "Kovat korstot 2", "Tennispalatsi 13", "2017-02-15T13:15"),
-    (11, "Raisua kyytiä 3", "Tennispalatsi ISENSE", "2026-03-20T13:00"),
-    (12, "Dyyni 2", "Tennispalatsi ISENSE", "2026-11-28T21:00"),
-    (13, "You can see everything", "Tennispalatsi ISENSE", "2026-11-25T21:15"),
+LOCATIONS = [
+    "Tennispalatsi ISENSE", "Tennispalatsi 15", "Kinopalatsi 4",
+    "Gilda 1", "Gilda 2", "IMAX", "Tennispalatsi 13", "Flamingo Kino 1",
 ]
-
-# event_id, user_id — every user added to the event at creation gets modify rights
-CAN_MODIFY_EVENT = [
-    (1, 1), (1, 2), (1, 3),
-    (2, 1), (2, 2),
-    (3, 1),
-    (4, 1), (4, 2), (4, 3), (4, 4),
-    (5, 1), (5, 3),
-    (6, 1), (6, 2),
-    (7, 1), (7, 2),
-    (8, 1), (8, 2),
-    (9, 1), (9, 3),
-    (10, 1),
-    (11, 1), (11, 2),
-    (12, 1), (12, 2), (12, 3),
-    (13, 2), (13, 4),
+TAG_NAMES = [
+    "Draama", "Komedia", "Trilleri", "Kauhu", "Romantiikka", "Toiminta",
+    "Autoilu", "Ensi-ilta", "Dokumentti", "Animaatio", "Sci-fi", "Fantasia",
+    "Musiikki", "Historia", "Sota", "Länkkäri", "Jännitys", "Perhe",
+    "Nuoret", "Ruotsalainen", "Ranskalainen", "Amerikkalainen", "Suomalainen",
+    "Japanilainen", "Mustavalkoinen", "Kahden hengen ilta", "Ryhmäillta",
+    "Uusinta", "Klassikko", "Alkuperäinen", "Jatko-osa", "Novelli",
+    "Palkittu", "Ohutlevy", "Maraton", "Pikaruoka", "Halpa tiistai",
+    "Yöprojektio", "Päiväruoka", "Keskiviikkokinot", "Impivaara", "Alkoholiton",
+    "Täydet rivit", "Tyhjä sali", "Konesali", "Korkosauna", "Rivin reunimmainen",
+    "Parveke", "Nojatuoli",
 ]
+# Guarantee exactly 50 unique tags even if the list above drifts.
+TAG_NAMES = (TAG_NAMES + [f"Laji {i}" for i in range(1, 100)])[:50]
 
-# event_id, user_id
-VIEWINGS = [
-    (1, 1), (1, 2), (1, 3),
-    (2, 1), (2, 2),
-    (3, 1),
-    (4, 1), (4, 2), (4, 3), (4, 4),
-    (5, 1), (5, 3),
-    (6, 1), (6, 2),
-    (7, 1), (7, 2),
-    (8, 1), (8, 2),
-    (9, 1), (9, 3),
-    (10, 1),
-    (11, 1), (11, 2),
-    (12, 1), (12, 2), (12, 3),
-    (13, 2), (13, 4),
-]
+PASSWORD = "123"
+EVENTS_PER_NAME = 200  # 15 names x 200 = 3000 events
+SEED = 42
 
-# id, tag
-TAGS = [
-    (1, "Draama"), (2, "Komedia"), (3, "Trilleri"), (4, "Kauhu"),
-    (5, "Romantiikka"), (6, "Toiminta"), (7, "Autoilu"),
-    (8, "Ensi-ilta"), (9, "Dokumentti"),
-]
-
-# tag_id, event_id, user_id
-TAGGINGS = [
-    (1, 2, 1), (2, 2, 1),
-    (1, 4, 1), (5, 4, 4),
-    (3, 5, 3), (2, 5, 1), (3, 5, 1),
-    (4, 6, 1),
-    (5, 7, 1),
-    (6, 8, 1),
-    (1, 9, 1), (5, 9, 1),
-    (3, 10, 1), (5, 10, 1), (6, 10, 1),
-    (6, 11, 1), (7, 11, 1),
-    (7, 1, 1),
-    (8, 12, 1),
-    (8, 13, 4), (9, 13, 4), (4, 13, 4),
-]
-
-# event_id, user_id, created_on, message
-MESSAGES = [
-    (1, 1, "2026-11-27T18:30", "Perusleffa"),
-    (2, 2, "2026-11-27T18:30", "Ihan huippua. Koko matkan penkin reunalla!"),
-    (3, 3, "2026-11-27T18:30", "Ei elokuva!"),
-    (1, 1, "2026-11-28T21:04", "lol hei! :D"),
-]
-
-# created_on is "now" so the expiry trigger (5 min after created_on)
+# Events are created "now" so the expiry trigger (5 min after created_on)
 # does not wipe Can_modify_event for the freshly seeded events.
 CREATED_ON = dt.datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+
+random.seed(SEED)
+
+
+def showtime(i):
+    """Spread showtimes deterministically between 2015 and 2027."""
+    day = dt.date(2015, 1, 1) + dt.timedelta(days=(i * 17) % (365 * 12))
+    hour = 10 + (i * 3) % 11
+    minute = (i * 15) % 60
+    return f"{day.isoformat()}T{hour:02d}:{minute:02d}"
 
 
 def main():
@@ -127,38 +83,86 @@ def main():
     con = sqlite3.connect(database_file)
     con.executescript(schema)
 
+    # Users: testaaja1 ... testaaja300, all with password "123".
+    users = [
+        (i, f"testaaja{i}", generate_password_hash(PASSWORD))
+        for i in range(1, NUM_USERS + 1)
+    ]
     con.executemany(
         "INSERT INTO Users (id, username, password_hash) VALUES (?, ?, ?)",
-        [(id, name, generate_password_hash(pw)) for id, name, pw in USERS],
+        users,
     )
+
+    # Events: 15 recycled names, each with running numbers.
+    events = []
+    for i in range(1, EVENTS_PER_NAME * len(MOVIE_NAMES) + 1):
+        name = MOVIE_NAMES[(i - 1) % len(MOVIE_NAMES)]
+        events.append(
+            (i, f"{name} {i}", LOCATIONS[i % len(LOCATIONS)],
+             showtime(i), CREATED_ON)
+        )
     con.executemany(
-        "INSERT INTO Events (id, movie, location, showtime, created_on) VALUES (?, ?, ?, ?, ?)",
-        [(id, movie, location, showtime, CREATED_ON) for id, movie, location, showtime in EVENTS],
+        "INSERT INTO Events (id, movie, location, showtime, created_on) "
+        "VALUES (?, ?, ?, ?, ?)",
+        events,
+    )
+
+    # Viewings and modify rights: 2-5 users per event, creator first.
+    viewings = []
+    can_modify = []
+    taggings = []
+    num_tags = len(TAG_NAMES)
+    for event_id in range(1, len(events) + 1):
+        count = random.randint(2, 5)
+        viewers = random.sample(range(1, NUM_USERS + 1), count)
+        for user_id in viewers:
+            viewings.append((event_id, user_id))
+            can_modify.append((event_id, user_id))
+        # 1-3 tags per event, tagged by the first viewer.
+        creator = viewers[0]
+        for tag_id in random.sample(range(1, num_tags + 1), random.randint(1, 3)):
+            taggings.append((tag_id, event_id, creator))
+
+    con.executemany(
+        "INSERT INTO Viewings (event_id, user_id) VALUES (?, ?)",
+        viewings,
     )
     con.executemany(
         "INSERT INTO Can_modify_event (event_id, user_id) VALUES (?, ?)",
-        CAN_MODIFY_EVENT,
-    )
-    con.executemany(
-        "INSERT INTO Viewings (event_id, user_id) VALUES (?, ?)",
-        VIEWINGS,
+        can_modify,
     )
     con.executemany(
         "INSERT INTO Tags (id, tag) VALUES (?, ?)",
-        TAGS,
+        [(i, tag) for i, tag in enumerate(TAG_NAMES, start=1)],
     )
     con.executemany(
         "INSERT INTO Taggings (tag_id, event_id, user_id) VALUES (?, ?, ?)",
-        TAGGINGS,
+        taggings,
     )
+
+    # A message on every fifth event, from its first viewer.
+    messages = []
+    for event_id in range(5, len(events) + 1, 5):
+        user_id = viewings[event_id - 1][1]
+        messages.append(
+            (event_id, user_id, "2026-12-01T18:00",
+             f"Testiviesti tapahtumalle {event_id}.")
+        )
     con.executemany(
-        "INSERT INTO Messages (event_id, user_id, created_on, message) VALUES (?, ?, ?, ?)",
-        MESSAGES,
+        "INSERT INTO Messages (event_id, user_id, created_on, message) "
+        "VALUES (?, ?, ?, ?)",
+        messages,
     )
 
     con.commit()
     con.close()
-    print(f"Created {database_file} from schema.sql with example data.")
+    print(
+        f"Created {database_file} from schema.sql: "
+        f"{len(users)} users, {len(events)} events, "
+        f"{num_tags} tags, {len(taggings)} taggings, "
+        f"{len(viewings)} viewings, {len(messages)} messages."
+    )
+    print(f'Every user\'s password is "{PASSWORD}".')
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@ import db
 from utils import sql_placeholder
 
 def get_tags():
-    sql_tags = "SELECT id, tag FROM Tags"
+    sql_tags = "SELECT id, tag FROM Tags ORDER BY tag COLLATE NOCASE"
     return db.query(sql_tags)
 
 def get_or_create_tag(tag_name):
