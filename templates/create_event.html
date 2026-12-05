@@ -5,9 +5,9 @@
 {% block content %}
 
 <main id="main" class="container">
-  <section class="search-panel page-panel" id="haku" aria-labelledby="search-title">
+  <section class="panel page-panel" id="haku" aria-labelledby="search-title">
       <form action="/events/create" method="post" aria-labelledby="search-title" aria-describedby="search-help">
-        <div class="search-grid">
+        <div class="form-grid">
           <div class="field field-movie">
             <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
             <label for="movie">Elokuvan nimi</label>
@@ -22,30 +22,30 @@
             <input id="showtime-from" name="showtime" type="datetime-local">
           </div>
         </div>
-        <div class="search-bottom">
+        <div class="form-footer">
         <fieldset class="tags">
             <legend>Käyttäjät — valitse yksi tai useampi</legend>
-            <div class="tag-options">
+            <div class="pill-options">
               {% for user in users %}
-              <label class="tag-option"><input type="checkbox" name="users" value="{{user[0]}}"><span>{{user[1]}}</span></label>
+              <label class="pill-option"><input type="checkbox" name="users" value="{{user[0]}}"><span>{{user[1]}}</span></label>
               {% endfor %}
             </div>
         </fieldset>
         </div>
-        <div class="search-bottom">
+        <div class="form-footer">
           <fieldset class="tags">
             <legend>Tagit</legend>
-            <div class="tag-options">
+            <div class="pill-options">
             {% if tags %}
               {% for tag in tags %}
-              <label class="tag-option"><input type="checkbox" name="tags" value="{{ tag[0] }}"><span>{{ tag[1] }}</span></label>
+              <label class="pill-option"><input type="checkbox" name="tags" value="{{ tag[0] }}"><span>{{ tag[1] }}</span></label>
               {% endfor %}
             {% endif %}
               <label><input type="text" name="new-tag" placeholder="Uusi tagi"></label>
             </div>
           </fieldset>
-          <div class="search-actions">
-            <button class="reset-button" type="reset">Tyhjennä</button>
+          <div class="form-actions">
+            <button class="link-button" type="reset">Tyhjennä</button>
             <button class="primary-button" type="submit">Lisää näytös
               <span class="add-event">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/><path d="m10 9 5 3-5 3Z" fill="currentColor" stroke="none"/></svg>

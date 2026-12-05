@@ -5,7 +5,7 @@
 {% block content %}
 
 <main id="main" class="container">
-  <section class="search-panel page-panel" aria-labelledby="profile-title">
+  <section class="panel page-panel" aria-labelledby="profile-title">
     <div class="section-heading">
       <h2 id="profile-title">{{ username }}</h2>
       <p>Käyttäjän elokuvakäynnit ja kommentit</p>
@@ -16,10 +16,10 @@
     </p>
   </section>
 
-  <section class="events" id="kayynnit" aria-labelledby="seen-title">
-    <div class="section-heading events-heading">
+  <section class="page-section" id="kayynnit" aria-labelledby="seen-title">
+    <div class="section-heading section-heading--page">
       <div><div class="eyebrow">Valkokankaalta muistoihin</div><h2 id="seen-title">Elokuvakäynnit</h2></div>
-      <p class="sample-label">Uusimmat ensin</p>
+      <p class="note-pill">Uusimmat ensin</p>
     </div>
     <div class="event-grid">
       {% for event_id, movie, location, showtime in result_events %}
@@ -66,10 +66,10 @@
     </div>
   </section>
 
-  <section class="events" id="kommentit" aria-labelledby="comments-title">
-    <div class="section-heading events-heading">
+  <section class="page-section" id="kommentit" aria-labelledby="comments-title">
+    <div class="section-heading section-heading--page">
       <div><div class="eyebrow">Puheenvuoroja</div><h2 id="comments-title">Kommentit</h2></div>
-      <p class="sample-label">Viimeisimmät ensin</p>
+      <p class="note-pill">Viimeisimmät ensin</p>
     </div>
     <div class="event-grid">
       {% for m in user_messages %}

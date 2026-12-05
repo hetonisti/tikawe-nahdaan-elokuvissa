@@ -5,7 +5,7 @@
 {% block content %}
 
 <main id="main" class="container">
-  <section class="search-panel page-panel page-panel--narrow" aria-labelledby="edit-title">
+  <section class="panel page-panel page-panel--narrow" aria-labelledby="edit-title">
     <div class="section-heading">
       <h2 id="edit-title">Muokkaa näytöstä</h2>
       <p>Muokkaus on mahdollista viisi minuuttia tapahtuman luomisesta.</p>
@@ -27,13 +27,13 @@
       </div>
       <fieldset class="tags">
         <legend>Paikalla olleet — poista valinta poistaaksesi käyttäjän näytöksestä</legend>
-        <div class="tag-options">
+        <div class="pill-options">
           {% for user in viewing_users %}
-          <label class="tag-option"><input type="checkbox" name="viewings" value="{{ user[0] }}" checked><span>{{ user[1] }}</span></label>
+          <label class="pill-option"><input type="checkbox" name="viewings" value="{{ user[0] }}" checked><span>{{ user[1] }}</span></label>
           {% endfor %}
         </div>
       </fieldset>
-      <div class="search-actions">
+      <div class="form-actions">
         <button class="primary-button" type="submit">Tallenna muutokset</button>
       </div>
     </form>

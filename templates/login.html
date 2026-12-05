@@ -5,7 +5,7 @@
 {% block content %}
 
 <main id="main" class="container">
-  <section class="search-panel page-panel page-panel--narrow" aria-labelledby="login-title">
+  <section class="panel page-panel page-panel--narrow" aria-labelledby="login-title">
     <div class="section-heading">
       <h2 id="login-title">Kirjaudu sisään</h2>
       <p>Tervetuloa takaisin valkokankaan äärelle.</p>
@@ -16,7 +16,7 @@
     <p>
       Olet kirjautunut nimellä <strong>{{ session.username }}</strong>.
     </p>
-    <div class="search-bottom">
+    <div class="form-footer">
       <a class="primary-button" href="/logout">Kirjaudu ulos</a>
     </div>
     {% else %}
@@ -29,8 +29,8 @@
         <label for="password">Salasana</label>
         <input id="password" name="password" type="password">
       </div>
-      <div class="search-bottom">
-        <a class="reset-button" href="/signup">Ei tiliä? Rekisteröidy</a>
+      <div class="form-footer">
+        <a class="link-button" href="/signup">Ei tiliä? Rekisteröidy</a>
         <button class="primary-button" type="submit">Kirjaudu sisään</button>
       </div>
     </form>

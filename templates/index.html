@@ -27,20 +27,17 @@
         </div>
         <div class="ticket-stub"><span>NAUTI NÄYTÖKSESTÄ</span><div class="barcode"></div></div>
       </div>
-      <div class="art-bottom"><span>✦</span> Muisto ei pääty lopputeksteihin.</div>
+      <div class="art-bottom"><span>✦</span> Muistot eivät pääty lopputeksteihin.</div>
     </div>
   </section>
 
-  <section class="search-panel" id="haku" aria-labelledby="search-title">
+  <section class="panel" id="haku" aria-labelledby="search-title">
     <div class="section-heading">
       <h2 id="search-title">Löydä näytös</h2>
       <p>Yksi hakusana tai monta — sinä päätät.</p>
     </div>
-    <!-- Palvelin käsittelee GET-haun osoitteessa /search.
-         Kaikki kentät ovat vapaaehtoisia. Useat tagit lähetetään
-         toistuvina tags-parametreina. Aika on käyttäjän paikallista aikaa. -->
     <form action="/search" method="get" aria-labelledby="search-title" aria-describedby="search-help">
-      <div class="search-grid">
+      <div class="form-grid">
         <div class="field field-movie">
           <label for="movie">Elokuvan nimi</label>
           <input id="movie" name="movie" type="search" placeholder="Esim. Dyyni" maxlength="200">
@@ -66,19 +63,19 @@
           <input id="message" name="message" type="search" placeholder="Sana tai lause, joka jäi mieleen" maxlength="500">
         </div>
       </div>
-      <div class="search-bottom">
+      <div class="form-footer">
         <fieldset class="tags">
           <legend>Aihetunnisteet — valitse yksi tai useampi</legend>
-          <div class="tag-options">
+          <div class="pill-options">
             {% if tags %}
               {% for tag in tags %}
-              <label class="tag-option"><input type="checkbox" name="tags" value="{{ tag[0] }}"><span>{{ tag[1] }}</span></label>
+              <label class="pill-option"><input type="checkbox" name="tags" value="{{ tag[0] }}"><span>{{ tag[1] }}</span></label>
               {% endfor %}
             {% endif %}
           </div>
         </fieldset>
-        <div class="search-actions">
-          <button class="reset-button" type="reset">Tyhjennä</button>
+        <div class="form-actions">
+          <button class="link-button" type="reset">Tyhjennä</button>
           <button class="primary-button" type="submit">Hae näytöksiä
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
           </button>
@@ -88,8 +85,8 @@
     </form>
   </section>
 
-  <section class="events" id="tapahtumat" aria-labelledby="events-title">
-    <div class="section-heading events-heading">
+  <section class="page-section" id="tapahtumat" aria-labelledby="events-title">
+    <div class="section-heading section-heading--page">
       <div><div class="eyebrow">Valkokankaalta muistoihin</div><h2 id="events-title">Näytöksiä</h2></div>
     </div>
     

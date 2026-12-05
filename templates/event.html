@@ -5,12 +5,12 @@
 {% block content %}
 
 <main id="main" class="container">
-  <section class="search-panel page-panel" aria-labelledby="event-title">
+  <section class="panel page-panel" aria-labelledby="event-title">
     <div class="section-heading">
       <h2 id="event-title">{{ movie }}</h2>
       <p>Näytös #{{ event_id }}</p>
       {% if can_edit %}
-      <a class="reset-button" href="/event/{{ event_id }}/edit">Muokkaa näytöstä</a>
+      <a class="link-button" href="/event/{{ event_id }}/edit">Muokkaa näytöstä</a>
       {% endif %}
     </div>
     <dl class="event-meta">
@@ -49,8 +49,8 @@
     {% endif %}
   </section>
 
-  <section class="events" aria-labelledby="tags-title">
-    <div class="section-heading events-heading">
+  <section class="panel page-panel" aria-labelledby="tags-title">
+    <div class="section-heading section-heading--page">
       <div><div class="eyebrow">Aihetunnisteet</div><h2 id="tags-title">Tagit</h2></div>
     </div>
 
@@ -78,13 +78,13 @@
       <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
       <fieldset class="tags">
         <legend>Lisää tagi</legend>
-        <div class="tag-options">
+        <div class="pill-options">
           {% for tag in all_tags %}
-          <label class="tag-option"><input type="radio" name="tag_id" value="{{ tag[0] }}" required><span>{{ tag[1] }}</span></label>
+          <label class="pill-option"><input type="radio" name="tag_id" value="{{ tag[0] }}" required><span>{{ tag[1] }}</span></label>
           {% endfor %}
         </div>
       </fieldset>
-      <div class="search-actions">
+      <div class="form-actions">
         <button class="primary-button" type="submit">Lisää tagi</button>
       </div>
     </form>
@@ -92,11 +92,11 @@
       <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
       <fieldset class="tags">
         <legend>Tai luo uusi tagi</legend>
-        <div class="tag-options">
+        <div class="pill-options">
           <label><input type="text" name="new-tag" placeholder="Uusi tagi" required></label>
         </div>
       </fieldset>
-      <div class="search-actions">
+      <div class="form-actions">
         <button class="primary-button" type="submit">Luo tagi</button>
       </div>
     </form>
@@ -105,10 +105,10 @@
     {% endif %}
   </section>
 
-  <section class="events" aria-labelledby="comments-title">
-    <div class="section-heading events-heading">
+  <section class="panel page-panel" aria-labelledby="comments-title">
+    <div class="section-heading section-heading--page">
       <div><div class="eyebrow">Keskustelu</div><h2 id="comments-title">Kommentit</h2></div>
-      <p class="sample-label">Viimeisimmät ensin</p>
+      <p class="note-pill">Viimeisimmät ensin</p>
     </div>
 
     <div class="comment-list">
@@ -129,7 +129,7 @@
         <label for="message">Uusi kommentti</label>
         <input id="message" name="message" type="text" maxlength="500" required>
       </div>
-      <div class="search-actions">
+      <div class="form-actions">
         <button class="primary-button" type="submit">Lähetä kommentti</button>
       </div>
     </form>
