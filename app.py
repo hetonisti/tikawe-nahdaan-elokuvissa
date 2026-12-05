@@ -1,6 +1,7 @@
 import sqlite3
 import config
 import datetime as dt
+from urllib.parse import urlencode
 from flask import Flask
 from flask import abort, flash, redirect, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -41,12 +42,29 @@ def pick_sort():
     sort = request.args.get("sort", DEFAULT_SORT)
     return sort if sort in SORT_ORDERS else DEFAULT_SORT
 
+def pick_page():
+    """Read the page query param; invalid or out-of-range values are
+    clamped later against the real page count."""
+    return request.args.get("page", 1, type=int) or 1
+
+def page_url(page):
+    """Current URL with the page param set to `page` (dropped on page 1)."""
+    args = request.args.to_dict()
+    if page <= 1:
+        args.pop("page", None)
+    else:
+        args["page"] = str(page)
+    qs = urlencode(args)
+    return f"{request.path}?{qs}" if qs else request.path
+
+app.jinja_env.globals["page_url"] = page_url
+
 @app.route("/")
 def index():
     sort = pick_sort()
-    result_events, latest_messages, event_tag_tagname, viewings = search_in_db(sort=sort)
+    result_events, latest_messages, event_tag_tagname, viewings, page, total_pages = search_in_db(sort=sort, page=pick_page())
     tags = get_tags()
-    return render_template("index.html", tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, viewings=viewings, sort=sort)
+    return render_template("index.html", tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, viewings=viewings, sort=sort, page=page, total_pages=total_pages)
 
 @app.route("/search", methods=["GET"])
 def search():
@@ -58,9 +76,9 @@ def search():
     message = request.args.get("message", "").strip()
     tags = request.args.getlist("tags")
     sort = pick_sort()
-    result_events, latest_messages, event_tag_tagname, viewings = search_in_db(movie, location, showtime_from, showtime_to, user, message, tags, sort=sort)
+    result_events, latest_messages, event_tag_tagname, viewings, page, total_pages = search_in_db(movie, location, showtime_from, showtime_to, user, message, tags, sort=sort, page=pick_page())
     tags = get_tags()
-    return render_template("index.html", tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, viewings=viewings, sort=sort)
+    return render_template("index.html", tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, viewings=viewings, sort=sort, page=page, total_pages=total_pages)
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -122,12 +140,12 @@ def profile(user_id):
         abort(404)
     username = users[0][1]
     sort = pick_sort()
-    result_events = get_events_seen_by(user_id, sort)
+    result_events, page, total_pages, total_events = get_events_seen_by(user_id, sort, page=pick_page())
     event_ids = [event[0] for event in result_events]
     event_tag_tagname = get_tags_for(event_ids) if event_ids else []
     viewings = get_viewings_for(event_ids) if event_ids else []
     user_messages = get_messages_by_user(user_id)
-    return render_template("profile.html", username=username, user_id=user_id, result_events=result_events, event_tag_tagname=event_tag_tagname, viewings=viewings, user_messages=user_messages, sort=sort)
+    return render_template("profile.html", username=username, user_id=user_id, result_events=result_events, event_tag_tagname=event_tag_tagname, viewings=viewings, user_messages=user_messages, sort=sort, page=page, total_pages=total_pages, total_events=total_events)
 
 @app.route("/event/<int:event_id>/see", methods=["POST"])
 def add_event_viewing(event_id):

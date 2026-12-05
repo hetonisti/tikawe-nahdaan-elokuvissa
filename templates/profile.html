@@ -11,7 +11,7 @@
       <p>Käyttäjän elokuvakäynnit ja viestit</p>
     </div>
     <p class="event-attendees">
-      <strong>{{ result_events|length }}</strong> elokuvakäyntiä ·
+      <strong>{{ total_events }}</strong> elokuvakäyntiä ·
       <strong>{{ user_messages|length }}</strong> viestiä
     </p>
   </section>
@@ -70,6 +70,7 @@
         <p class="event-empty">Ei vielä elokuvakäyntejä.</p>
       {% endfor %}
     </div>
+    {% include "_paging.html" %}
   </section>
 
   <section class="panel page-panel" aria-labelledby="comments-title">

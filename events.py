@@ -28,18 +28,23 @@ def get_events(sort=DEFAULT_SORT):
     sql = f"SELECT id, movie, location, showtime FROM Events ORDER BY {sort_order(sort)}"
     return db.query(sql)
 
-def get_events_seen_by(user_id, sort=DEFAULT_SORT):
-    sql = f"""
-        SELECT id, movie, location, showtime
-        FROM Events
-        WHERE id IN (SELECT event_id FROM Viewings WHERE user_id = ?)
-        ORDER BY {sort_order(sort)}
-    """
-    return db.query(sql, [user_id])
+def get_events_seen_by(user_id, sort=DEFAULT_SORT, page=1, per_page=24):
+    where = "WHERE id IN (SELECT event_id FROM Viewings WHERE user_id = ?)"
+    total = db.query(f"SELECT COUNT(*) FROM Events {where}", [user_id])[0][0]
+    total_pages = max(1, -(-total // per_page))
+    page = max(1, min(page, total_pages))
+    offset = (page - 1) * per_page
+    rows = db.query(
+        f"""SELECT id, movie, location, showtime
+        FROM Events {where}
+        ORDER BY {sort_order(sort)} LIMIT ? OFFSET ?""",
+        [user_id, per_page, offset])
+    return rows, page, total_pages, total
 
-def search_events(movie=None, location=None,
-                  showtime_from=None, showtime_to=None, event_ids_from_messages_and_tags=[],
-                  sort=DEFAULT_SORT):
+def search_conditions(movie=None, location=None,
+                      showtime_from=None, showtime_to=None,
+                      event_ids_from_messages_and_tags=[]):
+    """Shared WHERE builder for event queries."""
     conditions = []
     params = []
 
@@ -61,6 +66,13 @@ def search_events(movie=None, location=None,
         params.extend([showtime_from, showtime_to])
     elif showtime_from or showtime_to:
         raise ValueError("Anna aikavälille sekä alku- että loppuaika.")
+
+    return conditions, params
+
+def search_events(movie=None, location=None,
+                  showtime_from=None, showtime_to=None, event_ids_from_messages_and_tags=[],
+                  sort=DEFAULT_SORT):
+    conditions, params = search_conditions(movie, location, showtime_from, showtime_to, event_ids_from_messages_and_tags)
 
     sql = "SELECT id, movie, location, showtime FROM Events"
     if conditions:
@@ -102,12 +114,10 @@ def add_event(movie, location, showtime, users, new_tag, tags=None):
 
     return event_id
 
-def search(movie=None, location=None, showtime_from=None, showtime_to=None, user=None, message=None, tags=None, user_id=None, sort=DEFAULT_SORT):
-    result_events = []
+def search(movie=None, location=None, showtime_from=None, showtime_to=None, user=None, message=None, tags=None, user_id=None, sort=DEFAULT_SORT, page=1, per_page=24):
+    event_ids_from_messages_and_tags_and_users = []
 
     user_ids = []
-
-    event_ids_from_messages_and_tags_and_users = []
 
     if user:
         user_ids += [r[0] for r in users.search_user_by_name_fragment(user)] #TODO event_ids from user_ids vis a vis Viewings
@@ -124,11 +134,19 @@ def search(movie=None, location=None, showtime_from=None, showtime_to=None, user
     if tags:
         event_ids_from_messages_and_tags_and_users += [r[0] for r in tags_table.search_taggings(tags)]
 
-    if movie or location or showtime_from or event_ids_from_messages_and_tags_and_users:
-        result_events += search_events(movie, location, showtime_from, showtime_to, event_ids_from_messages_and_tags_and_users, sort) # event_id, movie, location, showtime
+    conditions, params = search_conditions(movie, location, showtime_from, showtime_to, event_ids_from_messages_and_tags_and_users)
+    where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
+    order = sort_order(sort)
 
-    if not result_events:
-        result_events = get_events(sort) # TODO: implement paging
+    total = db.query(f"SELECT COUNT(*) FROM Events{where}", params)[0][0]
+    total_pages = max(1, -(-total // per_page))
+    page = max(1, min(page, total_pages))
+    offset = (page - 1) * per_page
+
+    result_events = db.query(  # event_id, movie, location, showtime
+        f"SELECT id, movie, location, showtime FROM Events{where} "
+        f"ORDER BY {order} LIMIT ? OFFSET ?",
+        params + [per_page, offset])
 
     result_event_ids = [i[0] for i in result_events]
 
@@ -136,7 +154,7 @@ def search(movie=None, location=None, showtime_from=None, showtime_to=None, user
     event_tag_tagname = tags_table.get_tags_for(result_event_ids) # event_id, tag_id, tag
     viewings = viewings_table.get_viewings_for(result_event_ids)
 
-    return result_events, latest_messages, event_tag_tagname, viewings
+    return result_events, latest_messages, event_tag_tagname, viewings, page, total_pages
 
 def can_user_modify(event_id, user_id):
     """True if user_id has modify rights for the event, can_modify is still 1,
