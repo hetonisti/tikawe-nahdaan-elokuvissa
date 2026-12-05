@@ -3,11 +3,12 @@
 **Status 5.12.**
 
 Uusimpia toteutettuja ominaisuuksia:
--Näytöksen poistaminen ja muokkaaminen viiden minuutin aikarajalla (vain alunperin liitettyjen käyttäjien toimesta)
--Sivustuksen toteutus, ja suuren datamäärän tukeminen. Vielä voisi testata todella suurella datamäärällä
--Stylesheet refaktoroitu
--Näytösten järjestyksen pystyy valitsemaan
--Pyyntöjen ja datan validointia toteutettu jonkin verran.
+
+- Näytöksen poistaminen ja muokkaaminen viiden minuutin aikarajalla (vain alunperin liitettyjen käyttäjien toimesta)
+- Sivustuksen toteutus, ja suuren datamäärän tukeminen. Vielä voisi testata todella suurella datamäärällä
+- Stylesheet refaktoroitu
+- Näytösten järjestyksen pystyy valitsemaan
+- Pyyntöjen ja datan validointia toteutettu jonkin verran.
 
 
 **Kurssin tietokannat ja web-ohjelmointi kurssityö**
