@@ -54,6 +54,12 @@ def search_events(movie=None, location=None,
         sql += " WHERE " + " AND ".join(conditions)
     return db.query(sql, params)
 
+def event_exists(movie, location, showtime):
+    """True if an event with the exact same movie, location and showtime exists."""
+    sql = """SELECT 1 FROM Events
+             WHERE movie = ? AND location = ? AND showtime = ?"""
+    return bool(db.query(sql, [movie, location, showtime]))
+
 def add_event(movie, location, showtime, users, new_tag, tags=None):
     """Create an event and its Viewings, Taggings and Can_modify_event rows
     in one transaction. Form-derived ids arrive as strings."""

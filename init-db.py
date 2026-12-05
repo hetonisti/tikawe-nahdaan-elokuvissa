@@ -31,7 +31,7 @@ USERS = [
 
 # id, movie, location, showtime
 EVENTS = [
-    (1, "Dyyni", "Tennistapatsi ISENSE", "2012-12-12T20:15"),
+    (1, "Dyyni", "Tennispalatsi ISENSE", "2012-12-12T20:15"),
     (2, "Rounders - Ässä hihassa", "Tennispalatsi 15", "2023-12-12T12:00"),
     (3, "Laskettelukeskus", "Tennistapatsi ISENSE", "2024-02-20T22:02"),
     (4, "Persikanpoimijoiden kylä", "Gilda 2", "2026-11-23T13:15"),

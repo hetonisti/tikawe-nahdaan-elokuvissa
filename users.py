@@ -8,7 +8,8 @@ def create_user(username, password_hash):
 
 def search_user_and_password(username):
     sql = "SELECT id, password_hash FROM Users WHERE username = ?"
-    return db.query(sql, [username])[0]
+    rows = db.query(sql, [username])
+    return rows[0] if rows else None
 
 def search_user_by_name_fragment(username_fragment):
     sql = "SELECT id FROM Users WHERE username LIKE ?"

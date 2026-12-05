@@ -13,6 +13,7 @@ from events import (
     update_event,
     delete_event as delete_event_in_db,
     search as search_in_db,  # cross-table search orchestration
+    event_exists,
 )
 from messages import add_message, get_messages_by_user, get_messages_for_event
 from viewings import add_viewing, get_viewing_user_ids, get_viewings_for, remove_viewing
@@ -61,12 +62,14 @@ def login():
     username = request.form["username"]
     password = request.form["password"]
 
-    
-    user_id, password_hash = search_user_and_password(username)
+    user = search_user_and_password(username)
+    if not user:
+        flash("VIRHE: Väärä tunnus tai salasana", "error")
+        return redirect("/login")
 
-    if check_password_hash(password_hash, password):
+    if check_password_hash(user["password_hash"], password):
         session["username"] = username
-        session["user_id"] = user_id
+        session["user_id"] = user["id"]
         session["csrf_token"] = secrets.token_hex(16)
         flash("Kirjauduit sisään")
         return redirect("/")
@@ -184,6 +187,9 @@ def edit_event(event_id):
     if not movie or not location or not showtime:
         flash("VIRHE: Nimi, paikka ja näytösaika vaaditaan.")
         return redirect(f"/event/{event_id}/edit")
+    if len(movie) > 200 or len(location) > 200:
+        flash("VIRHE: Nimen ja paikan enimmäispituus on 200 merkkiä.", "error")
+        return redirect(f"/event/{event_id}/edit")
     update_event(event_id, movie, location, showtime)
     kept_ids = {int(u) for u in request.form.getlist("viewings")}
     for user_id in get_viewing_user_ids(event_id):
@@ -257,6 +263,9 @@ def remove_event_tagging(event_id):
 @app.route("/events/create", methods=["GET", "POST"])
 def create():
     if request.method=="GET":
+        if "user_id" not in session:
+            flash("Kirjaudu sisään lisätäksesi näytöksen.")
+            return redirect("/")
         users = get_other_users()
         tags = get_tags()
         result_events, latest_messages, event_tag_tagname, viewings = search_in_db()
@@ -266,6 +275,23 @@ def create():
     movie = request.form["movie"].strip()
     location = request.form["location"].strip()
     showtime = request.form["showtime"].strip()
+    if not movie or not location or not showtime:
+        flash("VIRHE: Nimi, paikka ja näytösaika vaaditaan.", "error")
+        return redirect("/events/create")
+    if len(movie) > 200 or len(location) > 200:
+        flash("VIRHE: Nimen ja paikan enimmäispituus on 200 merkkiä.", "error")
+        return redirect("/events/create")
+    try:
+        dt.datetime.fromisoformat(showtime)
+    except ValueError:
+        flash("VIRHE: Virheellinen näytösaika.", "error")
+        return redirect("/events/create")
+    if not request.form.getlist("users"):
+        flash("VIRHE: Valitse vähintään yksi muu käyttäjä näytökseen.", "error")
+        return redirect("/events/create")
+    if event_exists(movie, location, showtime):
+        flash("VIRHE: Sama näytös on jo olemassa.", "error")
+        return redirect("/events/create")
     users = [session["user_id"]] + [int(u) for u in request.form.getlist("users")]
     users = list(dict.fromkeys(users))  # dedupe, keeping the creator (first) first
     tags = [int(t) for t in request.form.getlist("tags")]
