@@ -5,7 +5,7 @@ Usage:
     or in (venv): python3 init-db.py [database_file]
 
 Creates the given database file (default: database.db), runs schema.sql,
-and fills it with users, events, seeings, tags, taggings and messages.
+and fills it with users, events, viewings, tags, taggings and messages.
 
 The user passwords are freshly hashed, so they differ from the original
 database: every seeded user's password is "salasana".
@@ -52,7 +52,7 @@ CAN_MODIFY_EVENT = [
 ]
 
 # event_id, user_id
-SEEINGS = [
+VIEWINGS = [
     (1, 1), (1, 2), (1, 3),
     (2, 1), (2, 2),
     (3, 1),
@@ -126,8 +126,8 @@ def main():
         CAN_MODIFY_EVENT,
     )
     con.executemany(
-        "INSERT INTO Seeings (event_id, user_id) VALUES (?, ?)",
-        SEEINGS,
+        "INSERT INTO Viewings (event_id, user_id) VALUES (?, ?)",
+        VIEWINGS,
     )
     con.executemany(
         "INSERT INTO Tags (id, tag) VALUES (?, ?)",

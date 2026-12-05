@@ -20,7 +20,7 @@ CREATE TABLE Can_modify_event (
     user_id INTEGER REFERENCES Users NOT NULL
 );
 
-CREATE TABLE Seeings (
+CREATE TABLE Viewings (
     id INTEGER PRIMARY KEY,
     event_id INTEGER NOT NULL,
     user_id INTEGER REFERENCES Users NOT NULL,

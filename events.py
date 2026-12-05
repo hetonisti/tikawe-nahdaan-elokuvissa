@@ -3,7 +3,7 @@ import datetime as dt
 import db
 import messages
 import users
-import seeings as seeings_table
+import viewings as viewings_table
 import tags as tags_table
 from utils import sql_placeholder
 
@@ -19,7 +19,7 @@ def get_events_seen_by(user_id):
     sql = """
         SELECT e.id, e.movie, e.location, e.showtime
         FROM Events e
-        JOIN Seeings s ON s.event_id = e.id
+        JOIN Viewings s ON s.event_id = e.id
         WHERE s.user_id = ?
         ORDER BY e.showtime DESC
     """
@@ -55,7 +55,7 @@ def search_events(movie=None, location=None,
     return db.query(sql, params)
 
 def add_event(movie, location, showtime, users, new_tag, tags=None):
-    """Create an event and its Seeings, Taggings and Can_modify_event rows
+    """Create an event and its Viewings, Taggings and Can_modify_event rows
     in one transaction. Form-derived ids arrive as strings."""
     users = [int(u) for u in users]
     tags = [int(t) for t in tags] if tags else []
@@ -72,7 +72,7 @@ def add_event(movie, location, showtime, users, new_tag, tags=None):
             tags.append(new_tag_id)
 
         for user_id in users:
-            con.execute("INSERT INTO Seeings (event_id, user_id) VALUES (?, ?)",
+            con.execute("INSERT INTO Viewings (event_id, user_id) VALUES (?, ?)",
                         [event_id, user_id])
         for tag_id in tags:
             con.execute("INSERT INTO Taggings (tag_id, event_id, user_id) VALUES (?, ?, ?)",
@@ -90,13 +90,13 @@ def search(movie=None, location=None, showtime_from=None, showtime_to=None, user
     event_ids_from_messages_and_tags_and_users = []
 
     if user:
-        user_ids += [r[0] for r in users.search_user_by_name_fragment(user)] #TODO event_ids from user_ids vis a vis Seeings
+        user_ids += [r[0] for r in users.search_user_by_name_fragment(user)] #TODO event_ids from user_ids vis a vis Viewings
 
     if user_id:
         user_ids.append(user_id)
 
     if user_ids:
-        event_ids_from_messages_and_tags_and_users += [r[0] for r in seeings_table.search_seeings(user_ids)]
+        event_ids_from_messages_and_tags_and_users += [r[0] for r in viewings_table.search_viewings(user_ids)]
 
     if message:
         event_ids_from_messages_and_tags_and_users += [r[0] for r in messages.search_messages(message)]
@@ -114,6 +114,6 @@ def search(movie=None, location=None, showtime_from=None, showtime_to=None, user
 
     latest_messages = messages.get_latest_messages_for(result_event_ids) # event_id, message, user_id
     event_tag_tagname = tags_table.get_tags_for(result_event_ids) # event_id, tag_id, tag
-    seeings = seeings_table.get_seeings_for(result_event_ids)
+    viewings = viewings_table.get_viewings_for(result_event_ids)
 
-    return result_events, latest_messages, event_tag_tagname, seeings
+    return result_events, latest_messages, event_tag_tagname, viewings

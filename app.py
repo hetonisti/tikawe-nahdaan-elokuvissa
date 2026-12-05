@@ -12,7 +12,7 @@ from events import (
     search as search_in_db,  # cross-table search orchestration
 )
 from messages import add_message, get_messages_by_user, get_messages_for_event
-from seeings import add_seeing, get_seeings_for, remove_seeing
+from viewings import add_viewing, get_viewings_for, remove_viewing
 from tags import add_tagging, get_event_tags_with_counts, get_or_create_tag, get_tags, get_tags_for, remove_tagging
 from users import (
     create_user as create_user_in_db,  # app.py has its own create_user route function
@@ -30,9 +30,9 @@ def check_csrf():
 
 @app.route("/")
 def index():
-    result_events, latest_messages, event_tag_tagname, seeings = search_in_db()
+    result_events, latest_messages, event_tag_tagname, viewings = search_in_db()
     tags = get_tags()
-    return render_template("index.html", tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, seeings=seeings)
+    return render_template("index.html", tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, viewings=viewings)
 
 @app.route("/search", methods=["GET"])
 def search():
@@ -43,9 +43,9 @@ def search():
     user = request.args.get("user", "").strip()
     message = request.args.get("message", "").strip()
     tags = request.args.getlist("tags")
-    result_events, latest_messages, event_tag_tagname, seeings = search_in_db(movie, location, showtime_from, showtime_to, user, message, tags)
+    result_events, latest_messages, event_tag_tagname, viewings = search_in_db(movie, location, showtime_from, showtime_to, user, message, tags)
     tags = get_tags()
-    return render_template("index.html", tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, seeings=seeings)
+    return render_template("index.html", tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, viewings=viewings)
 
 
 
@@ -109,25 +109,25 @@ def profile(user_id):
     result_events = get_events_seen_by(user_id)
     event_ids = [event[0] for event in result_events]
     event_tag_tagname = get_tags_for(event_ids) if event_ids else []
-    seeings = get_seeings_for(event_ids) if event_ids else []
+    viewings = get_viewings_for(event_ids) if event_ids else []
     user_messages = get_messages_by_user(user_id)
-    return render_template("profile.html", username=username, result_events=result_events, event_tag_tagname=event_tag_tagname, seeings=seeings, user_messages=user_messages)
+    return render_template("profile.html", username=username, result_events=result_events, event_tag_tagname=event_tag_tagname, viewings=viewings, user_messages=user_messages)
 
 @app.route("/event/<int:event_id>/see", methods=["POST"])
-def add_event_seeing(event_id):
+def add_event_viewing(event_id):
     if "user_id" not in session:
         return redirect("/login")
     check_csrf()
     if get_event(event_id):
-        add_seeing(event_id, session["user_id"])
+        add_viewing(event_id, session["user_id"])
     return redirect(f"/event/{event_id}")
 
 @app.route("/event/<int:event_id>/unsee", methods=["POST"])
-def remove_event_seeing(event_id):
+def remove_event_viewing(event_id):
     if "user_id" not in session:
         return redirect("/login")
     check_csrf()
-    remove_seeing(event_id, session["user_id"])
+    remove_viewing(event_id, session["user_id"])
     return redirect(f"/event/{event_id}")
 
 @app.route("/event/<int:event_id>", methods=["GET"])
@@ -138,12 +138,12 @@ def event(event_id):
     movie, location, showtime = event[0][1], event[0][2], event[0][3]
     event_tags = get_event_tags_with_counts(event_id, session.get("user_id"))
     comments = get_messages_for_event(event_id)
-    seeings = get_seeings_for([event_id])
-    my_seeing = any(s[1] == session.get("user_id") for s in seeings)
+    viewings = get_viewings_for([event_id])
+    my_viewing = any(s[1] == session.get("user_id") for s in viewings)
     all_tags = get_tags()
     return render_template("event.html", event_id=event_id, movie=movie, location=location,
                            showtime=showtime, event_tags=event_tags, comments=comments,
-                           seeings=seeings, my_seeing=my_seeing, all_tags=all_tags)
+                           viewings=viewings, my_viewing=my_viewing, all_tags=all_tags)
 
 @app.route("/event/<int:event_id>/comment", methods=["POST"])
 def add_comment(event_id):
@@ -183,8 +183,8 @@ def create():
     if request.method=="GET":
         users = get_other_users()
         tags = get_tags()
-        result_events, latest_messages, event_tag_tagname, seeings = search_in_db()
-        return render_template("create_event.html", users=users, tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, seeings=seeings)
+        result_events, latest_messages, event_tag_tagname, viewings = search_in_db()
+        return render_template("create_event.html", users=users, tags=tags, result_events=result_events, latest_messages=latest_messages, event_tag_tagname=event_tag_tagname, viewings=viewings)
 
     check_csrf()
     movie = request.form["movie"].strip()
