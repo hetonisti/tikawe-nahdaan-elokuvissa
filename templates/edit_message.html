@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+
+{% block title %}Muokkaa viestiä{% endblock %}
+
+{% block content %}
+
+<main id="main" class="container">
+  <section class="panel page-panel page-panel--narrow" aria-labelledby="edit-message-title">
+    <div class="section-heading">
+      <h2 id="edit-message-title">Muokkaa viestiä</h2>
+    </div>
+
+    <form method="post" action="/event/{{ event_id }}/message/{{ message_id }}/edit">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+      <div class="field">
+        <label for="message">Viesti</label>
+        <input id="message" name="message" type="text" value="{{ message }}" maxlength="500" required>
+      </div>
+      <div class="form-footer">
+        <a class="link-button" href="/event/{{ event_id }}">Peruuta</a>
+        <button class="primary-button" type="submit">Tallenna</button>
+      </div>
+    </form>
+  </section>
+</main>
+
+{% endblock %}

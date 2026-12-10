@@ -18,7 +18,7 @@ from events import (
     DEFAULT_SORT,
     SORT_ORDERS,
 )
-from messages import add_message, get_messages_by_user, get_messages_for_event
+from messages import add_message, delete_message, get_message, get_messages_by_user, get_messages_for_event, update_message
 from viewings import add_viewing, get_viewing_user_ids, get_viewings_for, remove_viewing
 from tags import add_tagging, get_event_tags_with_counts, get_or_create_tag, get_tags, get_tags_for, remove_tagging
 from users import (
@@ -262,6 +262,36 @@ def add_comment(event_id):
     message = request.form["message"].strip()
     if message:
         add_message(event_id, session["user_id"], message)
+    return redirect(f"/event/{event_id}")
+
+@app.route("/event/<int:event_id>/message/<int:message_id>/edit", methods=["GET", "POST"])
+def edit_message(event_id, message_id):
+    if "user_id" not in session:
+        return redirect("/login")
+    rows = get_message(message_id)
+    if not rows or rows[0]["event_id"] != event_id:
+        abort(404)
+    if rows[0]["user_id"] != session["user_id"]:
+        abort(403)
+    if request.method == "POST":
+        check_csrf()
+        message = request.form["message"].strip()
+        if message:
+            update_message(message_id, session["user_id"], message)
+            flash("Muokkasit viestiä.")
+        return redirect(f"/event/{event_id}")
+    return render_template("edit_message.html", event_id=event_id, message_id=message_id, message=rows[0]["message"])
+
+@app.route("/event/<int:event_id>/message/<int:message_id>/delete", methods=["POST"])
+def delete_message_route(event_id, message_id):
+    if "user_id" not in session:
+        return redirect("/login")
+    check_csrf()
+    rows = get_message(message_id)
+    if not rows or rows[0]["event_id"] != event_id:
+        abort(404)
+    delete_message(message_id, session["user_id"])
+    flash("Poistit viestin.")
     return redirect(f"/event/{event_id}")
 
 @app.route("/event/<int:event_id>/tag", methods=["POST"])

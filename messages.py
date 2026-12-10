@@ -54,3 +54,19 @@ def add_message(event_id, user_id, message):
     created_on = dt.datetime.now().strftime("%Y-%m-%dT%H%M")
     sql = "INSERT INTO Messages (event_id, user_id, created_on, message) VALUES (?, ?, ?, ?)"
     return db.execute(sql, [event_id, user_id, created_on, message])
+
+def get_message(message_id):
+    sql = "SELECT id, event_id, user_id, message FROM Messages WHERE id = ?"
+    return db.query(sql, [message_id])
+
+def update_message(message_id, user_id, message):
+    """Edit a message. The user_id in the WHERE clause makes the update
+    a no-op unless the session user owns the message."""
+    sql = "UPDATE Messages SET message = ? WHERE id = ? AND user_id = ?"
+    return db.execute(sql, [message, message_id, user_id])
+
+def delete_message(message_id, user_id):
+    """Delete a message. The user_id in the WHERE clause makes the delete
+    a no-op unless the session user owns the message."""
+    sql = "DELETE FROM Messages WHERE id = ? AND user_id = ?"
+    return db.execute(sql, [message_id, user_id])
