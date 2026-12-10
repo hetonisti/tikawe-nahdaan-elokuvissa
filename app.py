@@ -1,6 +1,6 @@
 import sqlite3
 import config
-import datetime as dt
+import utils
 from urllib.parse import urlencode
 from flask import Flask
 from flask import abort, flash, redirect, render_template, request, session
@@ -113,7 +113,7 @@ def login():
 
     user = search_user_and_password(username)
     if not user:
-        flash("VIRHE: Väärä tunnus tai salasana", "error")
+        flash("Virhe: Väärä tunnus tai salasana", "error")
         filled = {"username": username}
         return render_template("login.html", filled=filled)
 
@@ -124,7 +124,7 @@ def login():
         flash("Kirjauduit sisään")
         return redirect("/")
     else:
-        flash("VIRHE: Väärä tunnus tai salasana", "error")
+        flash("Virhe: Väärä tunnus tai salasana", "error")
         filled = {"username": username}
         return render_template("login.html", filled=filled)
 
@@ -146,14 +146,14 @@ def create_user():
     password1 = request.form["password1"]
     password2 = request.form["password2"]
     if password1 != password2:
-        flash("VIRHE: Salasanat eivät ole samat")
+        flash("Virhe: Salasanat eivät ole samat", "error")
         filled = {"username": username}
         return render_template("signup.html", filled=filled)
     password_hash = generate_password_hash(password1)
     try:
         create_user_in_db(username, password_hash)
     except sqlite3.IntegrityError:
-        flash("VIRHE: Tunnus on jo valittu")
+        flash("Virhe: Tunnus on jo valittu", "error")
         filled = {"username": username}
         return render_template("signup.html", filled=filled)
 
@@ -239,10 +239,10 @@ def edit_event(event_id):
     location = request.form["location"].strip()
     showtime = request.form["showtime"].strip()
     if not movie or not location or not showtime:
-        flash("VIRHE: Nimi, paikka ja näytösaika vaaditaan.")
+        flash("Virhe: Nimi, paikka ja näytösaika vaaditaan.")
         return redirect(f"/event/{event_id}/edit")
     if len(movie) > 200 or len(location) > 200:
-        flash("VIRHE: Nimen ja paikan enimmäispituus on 200 merkkiä.", "error")
+        flash("Virhe: Nimen ja paikan enimmäispituus on 200 merkkiä.", "error")
         return redirect(f"/event/{event_id}/edit")
     update_event(event_id, movie, location, showtime)
     kept_ids = {int(u) for u in request.form.getlist("viewings")}
@@ -287,8 +287,11 @@ def add_comment(event_id):
         return redirect("/login")
     check_csrf()
     message = request.form["message"].strip()
-    if message:
-        add_message(event_id, session["user_id"], message)
+    validation = utils.validate_string(message, 500)
+    if not validation["valid"]:
+        flash(f"Virhe: Viesti ei kelpaa: {validation["errors"]}", "error")
+        return redirect(f"/event/{event_id}")
+    add_message(event_id, session["user_id"], message)
     return redirect(f"/event/{event_id}")
 
 @app.route("/event/<int:event_id>/message/<int:message_id>/edit", methods=["GET", "POST"])
@@ -303,11 +306,15 @@ def edit_message(event_id, message_id):
     if request.method == "POST":
         check_csrf()
         message = request.form["message"].strip()
-        if message:
-            update_message(message_id, session["user_id"], message)
-            flash("Muokkasit viestiä.")
+        validation = utils.validate_string(message, 500)
+        if not validation["valid"]:
+            return render_template(
+                "edit_message.html", event_id=event_id, message_id=message_id,
+                message=request.form["message"], errors=validation["errors"])
+        update_message(message_id, session["user_id"], message)
+        flash("Muokkasit viestiä.")
         return redirect(f"/event/{event_id}")
-    return render_template("edit_message.html", event_id=event_id, message_id=message_id, message=rows[0]["message"])
+    return render_template("edit_message.html", event_id=event_id, message_id=message_id, message=rows[0]["message"], errors="")
 
 @app.route("/event/<int:event_id>/message/<int:message_id>/delete", methods=["POST"])
 def delete_message_route(event_id, message_id):
@@ -352,29 +359,53 @@ def create_event():
             return redirect("/login")
         users = get_other_users()
         tags = get_tags()
-        return render_template("create_event.html", users=users, tags=tags)
+        return render_template("create_event.html", users=users, tags=tags, filled={"users": [], "tags": []}, errors=[])
 
     check_csrf()
     movie = request.form["movie"].strip()
     location = request.form["location"].strip()
     showtime = request.form["showtime"].strip()
-    if not movie or not location or not showtime:
-        flash("VIRHE: Nimi, paikka ja näytösaika vaaditaan.", "error")
-        return redirect("/events/create")
-    if len(movie) > 200 or len(location) > 200:
-        flash("VIRHE: Nimen ja paikan enimmäispituus on 200 merkkiä.", "error")
-        return redirect("/events/create")
-    try:
-        dt.datetime.fromisoformat(showtime)
-    except ValueError:
-        flash("VIRHE: Virheellinen näytösaika.", "error")
-        return redirect("/events/create")
+    filled = {
+        "movie" : movie,
+        "location" : location,
+        "showtime" : showtime,
+        "users" : request.form.getlist("users"),
+        "tags" : request.form.getlist("tags"),
+        "new-tag" : request.form.get("new-tag", "").strip(),
+    }
+    errors = []
+    if not movie:
+        errors.append("nimi vaaditaan")
+    else:
+        movie_validation = utils.validate_string(movie, 200)
+        if not movie_validation["valid"]:
+            errors.append(f"nimi ei täyttänyt vaatimuksia: {movie_validation["errors"]}")
+
+    if not location:
+        errors.append("sijainti vaaditaan")
+    else:
+        location_validation = utils.validate_string(location, 200)
+        if not location_validation["valid"]:
+            errors.append(f"sijainti ei täyttänyt vaatimuksia: {location_validation["errors"]}")
+
+    if not showtime:
+        errors.append("näytösaika vaaditaan")
+    else:
+        showtime_validation = utils.validate_datetime(showtime)
+        if not showtime_validation["valid"]:
+            errors.append("näytösaika on virheellinen")
+
     if not request.form.getlist("users"):
-        flash("VIRHE: Valitse vähintään yksi muu käyttäjä näytökseen.", "error")
-        return redirect("/events/create")
+        errors.append("valitse vähintään yksi muu käyttäjä näytökseen")
+
     if event_exists(movie, location, showtime):
-        flash("VIRHE: Sama näytös on jo olemassa.", "error")
-        return redirect("/events/create")
+        errors.append("tämä näytös on jo olemassa!")
+
+    if errors:
+        users = get_other_users()
+        tags = get_tags()
+        return render_template("create_event.html", users=users, tags=tags, filled=filled, errors=errors)
+    
     users = [session["user_id"]] + [int(u) for u in request.form.getlist("users")]
     users = list(dict.fromkeys(users))  # dedupe, keeping the creator (first) first
     tags = [int(t) for t in request.form.getlist("tags")]

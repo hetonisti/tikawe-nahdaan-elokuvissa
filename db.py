@@ -2,27 +2,50 @@ import sqlite3
 from contextlib import contextmanager
 from flask import g
 
+_wal_enabled = False
+
+def _enable_wal():
+    """Switch the database to WAL journal mode, once at startup.
+
+    WAL is a persistent property of the database file, so it only needs to
+    be set once. It lets readers work while another connection writes.
+    """
+    global _wal_enabled
+    con = sqlite3.connect("database.db", timeout=10)
+    con.execute("PRAGMA journal_mode = WAL")
+    con.close()
+    _wal_enabled = True
+
 def get_connection():
-    con = sqlite3.connect("database.db")
+    if not _wal_enabled:
+        _enable_wal()
+    con = sqlite3.connect("database.db", timeout=10)
     #con.execute("PRAGMA foreign_keys = ON")
     con.row_factory = sqlite3.Row
+    # Writers wait up to 10 s for a held lock instead of failing immediately.
+    con.execute("PRAGMA busy_timeout = 10000")
     return con
 
 def execute(sql, params=[]):
     con = get_connection()
-    result = con.execute(sql, params)
-    con.commit()
-    g.last_insert_id = result.lastrowid
-    con.close()
+    try:
+        result = con.execute(sql, params)
+        con.commit()
+        g.last_insert_id = result.lastrowid
+    finally:
+        # Close even on error, so a failed statement can't leave an
+        # open transaction (and its write lock) behind.
+        con.close()
 
 def last_insert_id():
     return g.last_insert_id
 
 def query(sql, params=[]):
     con = get_connection()
-    result = con.execute(sql, params).fetchall()
-    con.close()
-    return result
+    try:
+        return con.execute(sql, params).fetchall()
+    finally:
+        con.close()
 
 @contextmanager
 def transaction():

@@ -41,10 +41,16 @@
     </div>
   </header>
 
-{% for message in get_flashed_messages() %}
+{% for category, message in get_flashed_messages(with_categories=true) %}
+{% if category == "error" %}
+<p class="flash-error">
+  {{ message }}
+</p>
+{% else %}
 <p class="info">
   {{ message }}
 </p>
+{% endif %}
 {% endfor %}
 
   <div class="content">

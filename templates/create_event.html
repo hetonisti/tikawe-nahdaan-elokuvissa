@@ -6,20 +6,28 @@
 
 <main id="main" class="container">
   <section class="panel page-panel" id="haku" aria-labelledby="search-title">
+      {% if errors %}
+      <div class="form-errors">
+        <strong>Korjaa seuraavat:</strong>
+        <ul>
+          {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+      </div>
+      {% endif %}
       <form action="/events/create" method="post" aria-labelledby="search-title" aria-describedby="search-help">
         <div class="form-grid">
           <div class="field field-movie">
             <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
             <label for="movie">Elokuvan nimi</label>
-            <input id="movie" name="movie" type="text" placeholder="Esim. Dyyni" maxlength="200">
+            <input id="movie" name="movie" type="text" value="{{ filled.movie }}" maxlength="200">
           </div>
           <div class="field field-location">
             <label for="location">Sijainti</label>
-            <input id="location" name="location" type="text" placeholder="Kaupunki tai elokuvateatteri" maxlength="200">
+            <input id="location" name="location" type="text" value="{{ filled.location }}" maxlength="200">
           </div>
           <div class="field">
             <label for="showtime-from">Näytösaika</label>
-            <input id="showtime-from" name="showtime" type="datetime-local">
+            <input id="showtime-from" name="showtime" value="{{ filled.showtime }}" type="datetime-local">
           </div>
         </div>
         <div class="form-footer">
@@ -27,7 +35,7 @@
             <legend>Käyttäjät — valitse yksi tai useampi</legend>
             <div class="pill-options">
               {% for user in users %}
-              <label class="pill-option"><input type="checkbox" name="users" value="{{user[0]}}"><span>{{user[1]}}</span></label>
+              <label class="pill-option"><input type="checkbox" name="users" value="{{user[0]}}" {% if user[0]|string in filled.users %}checked{% endif %}><span>{{user[1]}}</span></label>
               {% endfor %}
             </div>
         </fieldset>
@@ -38,10 +46,10 @@
             <div class="pill-options">
             {% if tags %}
               {% for tag in tags %}
-              <label class="pill-option"><input type="checkbox" name="tags" value="{{ tag[0] }}"><span>{{ tag[1] }}</span></label>
+              <label class="pill-option"><input type="checkbox" name="tags" value="{{ tag[0] }}" {% if tag[0]|string in filled.tags %}checked{% endif %}><span>{{ tag[1] }}</span></label>
               {% endfor %}
             {% endif %}
-              <label><input type="text" name="new-tag" placeholder="Uusi tagi"></label>
+              <label><input type="text" name="new-tag" placeholder="Uusi tagi" value="{{ filled['new-tag'] }}"></label>
             </div>
           </fieldset>
           <div class="form-actions">
