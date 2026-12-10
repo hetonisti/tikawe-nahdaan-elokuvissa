@@ -318,7 +318,7 @@ def remove_event_tagging(event_id):
     return redirect(f"/event/{event_id}")
 
 @app.route("/events/create", methods=["GET", "POST"])
-def create():
+def create_event():
     if request.method=="GET":
         if "user_id" not in session:
             flash("Kirjaudu sisään lisätäksesi näytöksen.")
