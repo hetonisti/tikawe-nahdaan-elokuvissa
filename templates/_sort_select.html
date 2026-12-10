@@ -1,0 +1,7 @@
+<select id="sort" name="sort" aria-label="Järjestys">
+  <option value="added_desc" {% if sort == 'added_desc' %}selected{% endif %}>Viimeksi lisätyt ensin</option>
+  <option value="showtime_asc" {% if sort == 'showtime_asc' %}selected{% endif %}>Näytösaika: vanhin ensin</option>
+  <option value="showtime_desc" {% if sort == 'showtime_desc' %}selected{% endif %}>Näytösaika: uusin ensin</option>
+  <option value="movie_desc" {% if sort == 'movie_desc' %}selected{% endif %}>Nimi (Ö–A)</option>
+  <option value="movie" {% if sort == 'movie' %}selected{% endif %}>Nimi (A–Ö)</option>
+</select>

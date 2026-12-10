@@ -1,0 +1,5 @@
+<nav class="paging" aria-label="Sivutus">
+  {% if page > 1 %}<a class="paging-link" href="{{ page_url(page - 1) }}">← Edellinen</a>{% endif %}
+  <span class="paging-status">Sivu {{ page }} / {{ total_pages }}</span>
+  {% if page < total_pages %}<a class="paging-link" href="{{ page_url(page + 1) }}">Seuraava →</a>{% endif %}
+</nav>
