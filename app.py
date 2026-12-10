@@ -5,6 +5,7 @@ from urllib.parse import urlencode
 from flask import Flask
 from flask import abort, flash, redirect, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
+from werkzeug.exceptions import HTTPException
 import secrets
 from events import (
     add_event as add_event_in_db,
@@ -59,6 +60,28 @@ def page_url(page):
 
 app.jinja_env.globals["page_url"] = page_url
 
+ERROR_TEXTS = {
+    400: "Pyyntö oli virheellinen.",
+    403: "Sinulla ei ole oikeutta tähän sivuun.",
+    404: "Haettua sivua ei löytynyt.",
+    405: "Pyyntötapa ei ole sallittu.",
+    500: "Sivustolla tapahtui odottamaton virhe. Yritä uudelleen.",
+}
+
+@app.errorhandler(HTTPException)
+def handle_http_exception(e):
+    """Friendly page for aborts and routing errors (403, 404, 405, ...)."""
+    return render_template(
+        "error.html", code=e.code, heading=e.name,
+        text=ERROR_TEXTS.get(e.code, e.description)), e.code
+
+@app.errorhandler(Exception)
+def handle_exception(e):
+    """Catch-all for unexpected errors: log the traceback, show a generic page."""
+    app.logger.exception("Unhandled exception")
+    return render_template(
+        "error.html", code=500, heading="Virhe", text=ERROR_TEXTS[500]), 500
+
 @app.route("/")
 def index():
     sort = pick_sort()
@@ -83,7 +106,7 @@ def search():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "GET":
-        return render_template("login.html")
+        return render_template("login.html", filled={})
 
     username = request.form["username"]
     password = request.form["password"]
@@ -91,7 +114,8 @@ def login():
     user = search_user_and_password(username)
     if not user:
         flash("VIRHE: Väärä tunnus tai salasana", "error")
-        return redirect("/login")
+        filled = {"username": username}
+        return render_template("login.html", filled=filled)
 
     if check_password_hash(user["password_hash"], password):
         session["username"] = username
@@ -101,7 +125,8 @@ def login():
         return redirect("/")
     else:
         flash("VIRHE: Väärä tunnus tai salasana", "error")
-        return redirect("/login")
+        filled = {"username": username}
+        return render_template("login.html", filled=filled)
 
 @app.route("/logout")
 def logout():
@@ -113,7 +138,7 @@ def logout():
 
 @app.route("/signup")
 def signup():
-    return render_template("signup.html")
+    return render_template("signup.html", filled={})
 
 @app.route("/create/user", methods=["POST"])
 def create_user():
@@ -122,13 +147,15 @@ def create_user():
     password2 = request.form["password2"]
     if password1 != password2:
         flash("VIRHE: Salasanat eivät ole samat")
-        return redirect("signup")
+        filled = {"username": username}
+        return render_template("signup.html", filled=filled)
     password_hash = generate_password_hash(password1)
     try:
         create_user_in_db(username, password_hash)
     except sqlite3.IntegrityError:
         flash("VIRHE: Tunnus on jo valittu")
-        return redirect("/signup")
+        filled = {"username": username}
+        return render_template("signup.html", filled=filled)
 
     flash("Tunnus luotu. Voit kirjautua sisään.")
     return redirect("/login")
@@ -322,7 +349,7 @@ def create_event():
     if request.method=="GET":
         if "user_id" not in session:
             flash("Kirjaudu sisään lisätäksesi näytöksen.")
-            return redirect("/")
+            return redirect("/login")
         users = get_other_users()
         tags = get_tags()
         return render_template("create_event.html", users=users, tags=tags)

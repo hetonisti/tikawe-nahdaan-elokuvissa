@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ code }} – {{ heading }}{% endblock %}
+
+{% block content %}
+
+<main id="main" class="container">
+  <section class="panel page-panel page-panel--narrow" aria-labelledby="error-title">
+    <div class="section-heading">
+      <h2 id="error-title">{{ code }} – {{ heading }}</h2>
+    </div>
+
+    <p>{{ text }}</p>
+
+    <div class="form-footer">
+      <a class="primary-button" href="/">Takaisin etusivulle</a>
+    </div>
+  </section>
+</main>
+
+{% endblock %}

@@ -8,13 +8,12 @@
   <section class="panel page-panel page-panel--narrow" aria-labelledby="signup-title">
     <div class="section-heading">
       <h2 id="signup-title">Rekisteröidy</h2>
-      <p>Luo uusi tili ja aloita elokuvamatkasi.</p>
     </div>
 
     <form action="/create/user" method="post">
       <div class="field">
         <label for="username">Käyttäjänimi</label>
-        <input id="username" name="username" type="text" autocapitalize="none" spellcheck="false" required>
+        <input id="username" name="username" type="text" autocapitalize="none" spellcheck="false" value="{{ filled.username }}" required>
       </div>
       <div class="field">
         <label for="password1">Salasana</label>
