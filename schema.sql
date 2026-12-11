@@ -76,3 +76,11 @@ CREATE TABLE Messages (
     created_on DATETIME NOT NULL,
     message TEXT NOT NULL
 );
+
+-- Indexes for ordering and joins on the large, growing tables.
+-- The collation must match the queries' ORDER BY COLLATE NOCASE.
+CREATE INDEX IF NOT EXISTS idx_events_movie ON Events (movie COLLATE NOCASE);
+CREATE INDEX IF NOT EXISTS idx_events_showtime ON Events (showtime);
+CREATE INDEX IF NOT EXISTS idx_messages_event ON Messages (event_id);
+CREATE INDEX IF NOT EXISTS idx_taggings_event ON Taggings (event_id);
+CREATE INDEX IF NOT EXISTS idx_taggings_tag ON Taggings (tag_id);
