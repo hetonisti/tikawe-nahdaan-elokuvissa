@@ -7,6 +7,7 @@ from flask import abort, flash, redirect, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.exceptions import HTTPException
 import secrets
+from functools import wraps
 from events import (
     add_event as add_event_in_db,
     can_user_modify,
@@ -54,6 +55,17 @@ app.jinja_env.globals["password_requirements"] = (
 def check_csrf():
     if request.form["csrf_token"] != session["csrf_token"]:
         abort(403)
+
+def login_required(f):
+    """Redirect anonymous visitors to /login with a flash.
+    Place directly under @app.route."""
+    @wraps(f)
+    def wrapper(*args, **kwargs):
+        if "user_id" not in session:
+            flash("Ole hyvä, ja kirjaudu sisään.")
+            return redirect("/login")
+        return f(*args, **kwargs)
+    return wrapper
 
 def pick_sort():
     """Read the sort query param, falling back to the default for
@@ -207,18 +219,16 @@ def profile(user_id):
     return render_template("profile.html", username=username, user_id=user_id, result_events=result_events, event_tag_tagname=event_tag_tagname, viewings=viewings, user_messages=user_messages, sort=sort, page=page, total_pages=total_pages, total_events=total_events)
 
 @app.route("/event/<int:event_id>/see", methods=["POST"])
+@login_required
 def add_event_viewing(event_id):
-    if "user_id" not in session:
-        return redirect("/login")
     check_csrf()
     if get_event(event_id):
         add_viewing(event_id, session["user_id"])
     return redirect(f"/event/{event_id}")
 
 @app.route("/event/<int:event_id>/unsee", methods=["POST"])
+@login_required
 def remove_event_viewing(event_id):
-    if "user_id" not in session:
-        return redirect("/login")
     check_csrf()
     remove_viewing(event_id, session["user_id"])
     return redirect(f"/event/{event_id}")
@@ -248,9 +258,8 @@ def _split_users_by_viewing(users, viewing_ids):
     return viewing_users, users_without_viewing
 
 @app.route("/event/<int:event_id>/edit", methods=["GET"])
+@login_required
 def edit_event_form(event_id):
-    if "user_id" not in session:
-        return redirect("/login")
     event = get_event(event_id)
     if not event:
         abort(404)
@@ -264,9 +273,8 @@ def edit_event_form(event_id):
                            viewing_users=viewing_users, users_without_viewing=users_without_viewing, errors=[])
 
 @app.route("/event/<int:event_id>/edit", methods=["POST"])
+@login_required
 def edit_event(event_id):
-    if "user_id" not in session:
-        return redirect("/login")
     check_csrf()
     if not get_event(event_id):
         abort(404)
@@ -315,9 +323,8 @@ def edit_event(event_id):
     return redirect(f"/event/{event_id}")
 
 @app.route("/event/<int:event_id>/add-viewer", methods=["POST"])
+@login_required
 def add_event_viewer(event_id):
-    if "user_id" not in session:
-        return redirect("/login")
     check_csrf()
     if not can_user_modify(event_id, session["user_id"]):
         flash("Muokkausaika on päättynyt tai sinulla ei ole siihen oikeutta.")
@@ -328,9 +335,8 @@ def add_event_viewer(event_id):
     return redirect(f"/event/{event_id}/edit")
 
 @app.route("/event/<int:event_id>/delete", methods=["POST"])
+@login_required
 def delete_event_route(event_id):
-    if "user_id" not in session:
-        return redirect("/login")
     check_csrf()
     event = get_event(event_id)
     if not event:
@@ -344,9 +350,8 @@ def delete_event_route(event_id):
     return redirect("/")
 
 @app.route("/event/<int:event_id>/comment", methods=["POST"])
+@login_required
 def add_comment(event_id):
-    if "user_id" not in session:
-        return redirect("/login")
     check_csrf()
     message = request.form["message"].strip()
     validation = utils.validate_string(message, MAX_MESSAGE_LENGTH)
@@ -357,9 +362,8 @@ def add_comment(event_id):
     return redirect(f"/event/{event_id}")
 
 @app.route("/event/<int:event_id>/message/<int:message_id>/edit", methods=["GET", "POST"])
+@login_required
 def edit_message(event_id, message_id):
-    if "user_id" not in session:
-        return redirect("/login")
     rows = get_message(message_id)
     if not rows or rows[0]["event_id"] != event_id:
         abort(404)
@@ -379,9 +383,8 @@ def edit_message(event_id, message_id):
     return render_template("edit_message.html", event_id=event_id, message_id=message_id, message=rows[0]["message"], errors="")
 
 @app.route("/event/<int:event_id>/message/<int:message_id>/delete", methods=["POST"])
+@login_required
 def delete_message_route(event_id, message_id):
-    if "user_id" not in session:
-        return redirect("/login")
     check_csrf()
     rows = get_message(message_id)
     if not rows or rows[0]["event_id"] != event_id:
@@ -393,9 +396,8 @@ def delete_message_route(event_id, message_id):
     return redirect(f"/event/{event_id}")
 
 @app.route("/event/<int:event_id>/tag", methods=["POST"])
+@login_required
 def add_event_tagging(event_id):
-    if "user_id" not in session:
-        return redirect("/login")
     check_csrf()
     tag_id = request.form.get("tag_id")
     new_tag = request.form.get("new-tag", "")
@@ -410,9 +412,8 @@ def add_event_tagging(event_id):
     return redirect(f"/event/{event_id}")
 
 @app.route("/event/<int:event_id>/untag", methods=["POST"])
+@login_required
 def remove_event_tagging(event_id):
-    if "user_id" not in session:
-        return redirect("/login")
     check_csrf()
     tag_id = request.form.get("tag_id")
     if tag_id:
@@ -420,11 +421,9 @@ def remove_event_tagging(event_id):
     return redirect(f"/event/{event_id}")
 
 @app.route("/events/create", methods=["GET", "POST"])
+@login_required
 def create_event():
     if request.method=="GET":
-        if "user_id" not in session:
-            flash("Kirjaudu sisään lisätäksesi näytöksen.")
-            return redirect("/login")
         users = get_other_users()
         tags = get_tags()
         return render_template("create_event.html", users=users, tags=tags, filled={"users": [], "tags": []}, errors=[])
