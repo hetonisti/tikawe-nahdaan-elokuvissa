@@ -336,6 +336,10 @@ def add_event_tagging(event_id):
     tag_id = request.form.get("tag_id")
     new_tag = request.form.get("new-tag", "").strip()
     if new_tag:
+        new_tag_validation = utils.validate_string(new_tag, 50)
+        if not new_tag_validation["valid"]:
+            flash(f"Virhe: Uusi tagi ei kelpaa: {new_tag_validation["errors"]}", "error")
+            return redirect(f"/event/{event_id}")
         tag_id = get_or_create_tag(new_tag)
     if tag_id:
         add_tagging(int(tag_id), event_id, session["user_id"])
@@ -365,13 +369,14 @@ def create_event():
     movie = request.form["movie"].strip()
     location = request.form["location"].strip()
     showtime = request.form["showtime"].strip()
+    new_tag = request.form.get("new-tag", "").strip()
     filled = {
         "movie" : movie,
         "location" : location,
         "showtime" : showtime,
         "users" : request.form.getlist("users"),
         "tags" : request.form.getlist("tags"),
-        "new-tag" : request.form.get("new-tag", "").strip(),
+        "new-tag" : new_tag,
     }
     errors = []
     if not movie:
@@ -398,6 +403,11 @@ def create_event():
     if not request.form.getlist("users"):
         errors.append("valitse vähintään yksi muu käyttäjä näytökseen")
 
+    if new_tag:
+        new_tag_validation = utils.validate_string(new_tag, 50)
+        if not new_tag_validation["valid"]:
+            errors.append(f"uusi tagi ei kelpaa: {new_tag_validation["errors"]}")
+
     if event_exists(movie, location, showtime):
         errors.append("tämä näytös on jo olemassa!")
 
@@ -409,7 +419,6 @@ def create_event():
     users = [session["user_id"]] + [int(u) for u in request.form.getlist("users")]
     users = list(dict.fromkeys(users))  # dedupe, keeping the creator (first) first
     tags = [int(t) for t in request.form.getlist("tags")]
-    new_tag = request.form["new-tag"].strip()
     add_event_in_db(movie, location, showtime, users, new_tag, tags)
 
     flash(f"Lisäsit elokuvan {movie}")
