@@ -21,7 +21,7 @@ def get_usernames_for(user_ids):
     return db.query(sql, user_ids)
 
 def get_other_users():
-    sql_users = "SELECT id, username FROM Users"
+    sql_users = "SELECT id, username FROM Users ORDER BY username COLLATE NOCASE"
     users = db.query(sql_users)
     if session["user_id"]:
         my_id_at = [u[0] for u in users].index(session["user_id"])
@@ -29,5 +29,5 @@ def get_other_users():
     return users
 
 def get_all_users():
-    sql = "SELECT id, username FROM Users"
+    sql = "SELECT id, username FROM Users ORDER BY username COLLATE NOCASE"
     return db.query(sql)
