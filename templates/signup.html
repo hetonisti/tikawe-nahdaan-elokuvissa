@@ -12,12 +12,22 @@
 
     <form action="/create/user" method="post">
       <div class="field">
-        <label for="username">Käyttäjänimi</label>
-        <input id="username" name="username" type="text" autocapitalize="none" spellcheck="false" value="{{ filled.username }}" required>
+        <div class="label-row">
+          <label for="username">Käyttäjänimi</label>
+          <span class="info-circle" tabindex="0">
+            <span class="info-bubble" id="username-requirements">{{ username_requirements }}</span>
+          </span>
+        </div>
+        <input id="username" name="username" type="text" autocapitalize="none" spellcheck="false" value="{{ filled.username }}" required aria-describedby="username-requirements">
       </div>
       <div class="field">
-        <label for="password1">Salasana</label>
-        <input id="password1" name="password1" type="password" required>
+        <div class="label-row">
+          <label for="password1">Salasana</label>
+          <span class="info-circle" tabindex="0">
+            <span class="info-bubble" id="password-requirements">{{ password_requirements }}</span>
+          </span>
+        </div>
+        <input id="password1" name="password1" type="password" required aria-describedby="password-requirements">
       </div>
       <div class="field">
         <label for="password2">Salasana uudestaan</label>

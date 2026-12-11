@@ -42,6 +42,15 @@ MAX_TAG_LENGTH = 50
 MAX_NAME_LENGTH = 200  # movie titles and locations
 USERNAME_EXTRA_CHARS = "_.-"  # allowed in usernames besides letters and digits
 
+# Requirement texts for the signup form tooltips, derived from the limits
+# above so they can't drift out of sync with the real validation.
+app.jinja_env.globals["username_requirements"] = (
+    f"1–{MAX_USERNAME_LENGTH} merkkiä. Vain kirjaimet, numerot ja merkit {' '.join(USERNAME_EXTRA_CHARS)}."
+)
+app.jinja_env.globals["password_requirements"] = (
+    f"{MIN_PASSWORD_LENGTH}–{MAX_PASSWORD_LENGTH} merkkiä."
+)
+
 def check_csrf():
     if request.form["csrf_token"] != session["csrf_token"]:
         abort(403)
