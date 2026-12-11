@@ -51,9 +51,9 @@ CREATE TABLE Can_modify_event (
 
 CREATE TABLE Viewings (
     id INTEGER PRIMARY KEY,
-    event_id INTEGER NOT NULL,
+    event_id INTEGER REFERENCES Events NOT NULL,
     user_id INTEGER REFERENCES Users NOT NULL,
-    
+
     UNIQUE (event_id, user_id)
 );
 

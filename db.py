@@ -20,7 +20,7 @@ def get_connection():
     if not _wal_enabled:
         _enable_wal()
     con = sqlite3.connect("database.db", timeout=10)
-    #con.execute("PRAGMA foreign_keys = ON")
+    con.execute("PRAGMA foreign_keys = ON")
     con.row_factory = sqlite3.Row
     # Writers wait up to 10 s for a held lock instead of failing immediately.
     con.execute("PRAGMA busy_timeout = 10000")
