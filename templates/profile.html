@@ -81,7 +81,16 @@
       {% for m in user_messages %}
         <figure class="event-comment">
           <blockquote><p>“{{ m[5] }}”</p></blockquote>
-          <figcaption>— {{ m[3] }} · {{ m[6] }}</figcaption>
+          <figcaption>— {{ m[3] }} · <a href="/event/{{ m[1] }}">{{ m[6] }}</a></figcaption>
+          {% if session.user_id == m[2] %}
+          <div class="comment-actions">
+            <a href="/event/{{ m[1] }}/message/{{ m[0] }}/edit">Muokkaa</a>
+            <form method="post" action="/event/{{ m[1] }}/message/{{ m[0] }}/delete">
+              <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+              <button class="link-button" type="submit">Poista</button>
+            </form>
+          </div>
+          {% endif %}
         </figure>
       {% else %}
         <p class="event-empty">Ei vielä viestejä.</p>
