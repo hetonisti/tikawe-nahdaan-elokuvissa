@@ -1,3 +1,4 @@
+"""CRUD and lookup functions for the Messages table."""
 import datetime as dt
 import db
 from utils import sql_placeholder

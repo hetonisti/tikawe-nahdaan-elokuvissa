@@ -1,3 +1,4 @@
+"""CRUD and lookup functions for the Tags and Taggings tables."""
 import db
 from utils import sql_placeholder
 

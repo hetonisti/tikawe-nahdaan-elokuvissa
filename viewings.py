@@ -1,3 +1,4 @@
+"""CRUD and lookup functions for the Viewings table."""
 import db
 from utils import sql_placeholder
 

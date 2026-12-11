@@ -1,3 +1,4 @@
+"""Validation and small SQL helpers shared by routes and queries."""
 import datetime as dt
 
 def sql_placeholder(list):

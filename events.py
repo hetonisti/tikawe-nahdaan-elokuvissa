@@ -1,3 +1,5 @@
+"""CRUD and search functions for the Events table,
+plus the cross-table event search orchestration."""
 import datetime as dt
 
 import db
@@ -43,15 +45,22 @@ def get_events_seen_by(user_id, sort=DEFAULT_SORT, page=1, per_page=24):
 
 def search_conditions(movie=None, location=None,
                       showtime_from=None, showtime_to=None,
-                      event_ids_from_messages_and_tags=[]):
-    """Shared WHERE builder for event queries."""
+                      user_event_ids=None, message_event_ids=None, tag_event_ids=None):
+    """WHERE conditions for the event search. Each id list is an active
+    filter: None means the filter is unused, an empty list means it was
+    used but matched nothing (which must yield zero results, not all)."""
     conditions = []
     params = []
 
-    if event_ids_from_messages_and_tags:
-        placeholders = sql_placeholder(event_ids_from_messages_and_tags)
-        conditions.append(f"id IN ({placeholders})")
-        params.extend(event_ids_from_messages_and_tags)
+    for event_ids in (user_event_ids, message_event_ids, tag_event_ids):
+        if event_ids is None:
+            continue
+        if event_ids:
+            placeholders = sql_placeholder(event_ids)
+            conditions.append(f"id IN ({placeholders})")
+            params.extend(event_ids)
+        else:
+            conditions.append("0 = 1")  # filter active, no matches
 
     if movie:
         conditions.append("movie LIKE ?")
@@ -68,17 +77,6 @@ def search_conditions(movie=None, location=None,
         raise ValueError("Anna aikavälille sekä alku- että loppuaika.")
 
     return conditions, params
-
-def search_events(movie=None, location=None,
-                  showtime_from=None, showtime_to=None, event_ids_from_messages_and_tags=[],
-                  sort=DEFAULT_SORT):
-    conditions, params = search_conditions(movie, location, showtime_from, showtime_to, event_ids_from_messages_and_tags)
-
-    sql = "SELECT id, movie, location, showtime FROM Events"
-    if conditions:
-        sql += " WHERE " + " AND ".join(conditions)
-    sql += f" ORDER BY {sort_order(sort)}"
-    return db.query(sql, params)
 
 def event_exists(movie, location, showtime, exclude_id=None):
     """True if an event with the exact same movie, location and showtime exists.
@@ -120,26 +118,30 @@ def add_event(movie, location, showtime, users, new_tag, tags=None):
     return event_id
 
 def search(movie=None, location=None, showtime_from=None, showtime_to=None, user=None, message=None, tags=None, user_id=None, sort=DEFAULT_SORT, page=1, per_page=24):
-    event_ids_from_messages_and_tags_and_users = []
+    # Each id-based filter is kept separate so they AND together, and so
+    # "filter active but matched nothing" stays distinguishable from
+    # "filter not used" in search_conditions.
+    user_event_ids = message_event_ids = tag_event_ids = None
 
     user_ids = []
-
     if user:
-        user_ids += [r[0] for r in users.search_user_by_name_fragment(user)] #TODO event_ids from user_ids vis a vis Viewings
-
+        user_ids += [r[0] for r in users.search_user_by_name_fragment(user)]
     if user_id:
         user_ids.append(user_id)
-
     if user_ids:
-        event_ids_from_messages_and_tags_and_users += [r[0] for r in viewings_table.search_viewings(user_ids)]
+        user_event_ids = [r[0] for r in viewings_table.search_viewings(user_ids)]
+    elif user:
+        # A user fragment that matches no one must yield zero results.
+        user_event_ids = []
 
     if message:
-        event_ids_from_messages_and_tags_and_users += [r[0] for r in messages.search_messages(message)]
+        message_event_ids = [r[0] for r in messages.search_messages(message)]
 
     if tags:
-        event_ids_from_messages_and_tags_and_users += [r[0] for r in tags_table.search_taggings(tags)]
+        tag_event_ids = [r[0] for r in tags_table.search_taggings(tags)]
 
-    conditions, params = search_conditions(movie, location, showtime_from, showtime_to, event_ids_from_messages_and_tags_and_users)
+    conditions, params = search_conditions(movie, location, showtime_from, showtime_to,
+                                           user_event_ids, message_event_ids, tag_event_ids)
     where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
     order = sort_order(sort)
 

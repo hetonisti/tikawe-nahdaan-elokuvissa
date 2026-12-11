@@ -1,13 +1,15 @@
+"""Define the Flask application and its routes."""
+
 import sqlite3
-import config
-import utils
 from urllib.parse import urlencode
+import secrets
+from functools import wraps
 from flask import Flask
 from flask import abort, flash, redirect, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.exceptions import HTTPException
-import secrets
-from functools import wraps
+import config
+import utils
 from events import (
     add_event as add_event_in_db,
     can_user_modify,

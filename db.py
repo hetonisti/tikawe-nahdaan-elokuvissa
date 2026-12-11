@@ -1,3 +1,4 @@
+"""Database helpers: SQLite connections plus small query/execute wrappers."""
 import sqlite3
 from contextlib import contextmanager
 from flask import g

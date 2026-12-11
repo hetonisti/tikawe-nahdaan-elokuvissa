@@ -1,3 +1,4 @@
+"""CRUD and lookup functions for the Users table."""
 import db
 from flask import session
 from utils import sql_placeholder
