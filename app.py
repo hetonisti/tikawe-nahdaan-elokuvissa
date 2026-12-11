@@ -33,6 +33,15 @@ from users import (
 app = Flask(__name__)
 app.secret_key = config.secret_key
 
+# Length limits for user input (in characters)
+MAX_USERNAME_LENGTH = 50
+MIN_PASSWORD_LENGTH = 8
+MAX_PASSWORD_LENGTH = 64
+MAX_MESSAGE_LENGTH = 500
+MAX_TAG_LENGTH = 50
+MAX_NAME_LENGTH = 200  # movie titles and locations
+USERNAME_EXTRA_CHARS = "_.-"  # allowed in usernames besides letters and digits
+
 def check_csrf():
     if request.form["csrf_token"] != session["csrf_token"]:
         abort(403)
@@ -142,9 +151,23 @@ def signup():
 
 @app.route("/create/user", methods=["POST"])
 def create_user():
-    username = request.form["username"]
+    username = request.form["username"].strip()
     password1 = request.form["password1"]
     password2 = request.form["password2"]
+    username_validation = utils.validate_string(username, MAX_USERNAME_LENGTH)
+    if not username_validation["valid"]:
+        flash(f"Virhe: Tunnus ei kelpaa: {username_validation["errors"]}", "error")
+        filled = {"username": username}
+        return render_template("signup.html", filled=filled)
+    if not all(ch.isalnum() or ch in USERNAME_EXTRA_CHARS for ch in username):
+        flash(f"Virhe: Tunnuksessa kelpaavat vain kirjaimet, numerot, ja merkit {' '.join(USERNAME_EXTRA_CHARS)}", "error")
+        filled = {"username": username}
+        return render_template("signup.html", filled=filled)
+    password_validation = utils.validate_string(password1, MAX_PASSWORD_LENGTH, min_length=MIN_PASSWORD_LENGTH)
+    if not password_validation["valid"]:
+        flash(f"Virhe: Salasana ei kelpaa: {password_validation["errors"]}", "error")
+        filled = {"username": username}
+        return render_template("signup.html", filled=filled)
     if password1 != password2:
         flash("Virhe: Salasanat eivät ole samat", "error")
         filled = {"username": username}
@@ -208,6 +231,13 @@ def event(event_id):
                            viewings=viewings, my_viewing=my_viewing, all_tags=all_tags,
                            can_edit=can_edit)
 
+def _split_users_by_viewing(users, viewing_ids):
+    """All users split into those with a viewing and those without."""
+    ids = set(viewing_ids)
+    viewing_users = [u for u in users if u[0] in ids]
+    users_without_viewing = [u for u in users if u[0] not in ids]
+    return viewing_users, users_without_viewing
+
 @app.route("/event/<int:event_id>/edit", methods=["GET"])
 def edit_event_form(event_id):
     if "user_id" not in session:
@@ -218,36 +248,59 @@ def edit_event_form(event_id):
     if not can_user_modify(event_id, session["user_id"]):
         flash("Vain näytökseen alunperin merkitty käyttäjä voi muokata sitä viiden minuutin sisällä luomisesta.")
         return redirect(f"/event/{event_id}")
-    users = get_all_users()
-    viewing_user_ids = get_viewing_user_ids(event_id)
-    viewing_user_ids_set = set(viewing_user_ids)
-    viewing_users = [u for u in users if u[0] in viewing_user_ids_set]
-    users_without_viewing = [u for u in users if u[0] not in viewing_user_ids_set]
+    viewing_users, users_without_viewing = _split_users_by_viewing(
+        get_all_users(), get_viewing_user_ids(event_id))
     return render_template("edit.html", event_id=event_id,
                            movie=event[0][1], location=event[0][2], showtime=event[0][3],
-                           viewing_users=viewing_users, users_without_viewing=users_without_viewing)
+                           viewing_users=viewing_users, users_without_viewing=users_without_viewing, errors=[])
 
 @app.route("/event/<int:event_id>/edit", methods=["POST"])
 def edit_event(event_id):
     if "user_id" not in session:
         return redirect("/login")
     check_csrf()
+    if not get_event(event_id):
+        abort(404)
     if not can_user_modify(event_id, session["user_id"]):
         flash("Muokkausaika on päättynyt tai sinulla ei ole siihen oikeutta.")
         return redirect(f"/event/{event_id}")
     movie = request.form["movie"].strip()
     location = request.form["location"].strip()
     showtime = request.form["showtime"].strip()
-    if not movie or not location or not showtime:
-        flash("Virhe: Nimi, paikka ja näytösaika vaaditaan.")
-        return redirect(f"/event/{event_id}/edit")
-    if len(movie) > 200 or len(location) > 200:
-        flash("Virhe: Nimen ja paikan enimmäispituus on 200 merkkiä.", "error")
-        return redirect(f"/event/{event_id}/edit")
+    kept = [int(u) for u in request.form.getlist("viewings")]
+    errors = []
+    if not movie:
+        errors.append("nimi vaaditaan")
+    else:
+        movie_validation = utils.validate_string(movie, MAX_NAME_LENGTH)
+        if not movie_validation["valid"]:
+            errors.append(f"nimi ei täyttänyt vaatimuksia: {movie_validation["errors"]}")
+    if not location:
+        errors.append("sijainti vaaditaan")
+    else:
+        location_validation = utils.validate_string(location, MAX_NAME_LENGTH)
+        if not location_validation["valid"]:
+            errors.append(f"sijainti ei täyttänyt vaatimuksia: {location_validation["errors"]}")
+    if not showtime:
+        errors.append("näytösaika vaaditaan")
+    else:
+        showtime_validation = utils.validate_datetime(showtime)
+        if not showtime_validation["valid"]:
+            errors.append("näytösaika on virheellinen")
+    if not kept:
+        errors.append("valitse vähintään yksi käyttäjä näytökseen")
+    if event_exists(movie, location, showtime, exclude_id=event_id):
+        errors.append("tämä näytös on jo olemassa!")
+    if errors:
+        viewing_users, users_without_viewing = _split_users_by_viewing(
+            get_all_users(), kept)
+        return render_template("edit.html", event_id=event_id, movie=movie,
+                               location=location, showtime=showtime,
+                               viewing_users=viewing_users, users_without_viewing=users_without_viewing,
+                               errors=errors)
     update_event(event_id, movie, location, showtime)
-    kept_ids = {int(u) for u in request.form.getlist("viewings")}
     for user_id in get_viewing_user_ids(event_id):
-        if user_id not in kept_ids:
+        if user_id not in kept:
             remove_viewing(event_id, user_id)
     flash(f"Muokkasit tapahtumaa {movie}")
     return redirect(f"/event/{event_id}")
@@ -287,7 +340,7 @@ def add_comment(event_id):
         return redirect("/login")
     check_csrf()
     message = request.form["message"].strip()
-    validation = utils.validate_string(message, 500)
+    validation = utils.validate_string(message, MAX_MESSAGE_LENGTH)
     if not validation["valid"]:
         flash(f"Virhe: Viesti ei kelpaa: {validation["errors"]}", "error")
         return redirect(f"/event/{event_id}")
@@ -306,7 +359,7 @@ def edit_message(event_id, message_id):
     if request.method == "POST":
         check_csrf()
         message = request.form["message"].strip()
-        validation = utils.validate_string(message, 500)
+        validation = utils.validate_string(message, MAX_MESSAGE_LENGTH)
         if not validation["valid"]:
             return render_template(
                 "edit_message.html", event_id=event_id, message_id=message_id,
@@ -334,13 +387,13 @@ def add_event_tagging(event_id):
         return redirect("/login")
     check_csrf()
     tag_id = request.form.get("tag_id")
-    new_tag = request.form.get("new-tag", "").strip()
+    new_tag = request.form.get("new-tag", "")
     if new_tag:
-        new_tag_validation = utils.validate_string(new_tag, 50)
+        new_tag_validation = utils.validate_string(new_tag, MAX_TAG_LENGTH)
         if not new_tag_validation["valid"]:
             flash(f"Virhe: Uusi tagi ei kelpaa: {new_tag_validation["errors"]}", "error")
             return redirect(f"/event/{event_id}")
-        tag_id = get_or_create_tag(new_tag)
+        tag_id = get_or_create_tag(new_tag.strip())
     if tag_id:
         add_tagging(int(tag_id), event_id, session["user_id"])
     return redirect(f"/event/{event_id}")
@@ -369,7 +422,7 @@ def create_event():
     movie = request.form["movie"].strip()
     location = request.form["location"].strip()
     showtime = request.form["showtime"].strip()
-    new_tag = request.form.get("new-tag", "").strip()
+    new_tag = request.form.get("new-tag", "")
     filled = {
         "movie" : movie,
         "location" : location,
@@ -382,14 +435,14 @@ def create_event():
     if not movie:
         errors.append("nimi vaaditaan")
     else:
-        movie_validation = utils.validate_string(movie, 200)
+        movie_validation = utils.validate_string(movie, MAX_NAME_LENGTH)
         if not movie_validation["valid"]:
             errors.append(f"nimi ei täyttänyt vaatimuksia: {movie_validation["errors"]}")
 
     if not location:
         errors.append("sijainti vaaditaan")
     else:
-        location_validation = utils.validate_string(location, 200)
+        location_validation = utils.validate_string(location, MAX_NAME_LENGTH)
         if not location_validation["valid"]:
             errors.append(f"sijainti ei täyttänyt vaatimuksia: {location_validation["errors"]}")
 
@@ -404,7 +457,7 @@ def create_event():
         errors.append("valitse vähintään yksi muu käyttäjä näytökseen")
 
     if new_tag:
-        new_tag_validation = utils.validate_string(new_tag, 50)
+        new_tag_validation = utils.validate_string(new_tag, MAX_TAG_LENGTH)
         if not new_tag_validation["valid"]:
             errors.append(f"uusi tagi ei kelpaa: {new_tag_validation["errors"]}")
 
@@ -419,7 +472,7 @@ def create_event():
     users = [session["user_id"]] + [int(u) for u in request.form.getlist("users")]
     users = list(dict.fromkeys(users))  # dedupe, keeping the creator (first) first
     tags = [int(t) for t in request.form.getlist("tags")]
-    add_event_in_db(movie, location, showtime, users, new_tag, tags)
+    add_event_in_db(movie, location, showtime, users, new_tag.strip(), tags)
 
     flash(f"Lisäsit elokuvan {movie}")
 

@@ -80,11 +80,16 @@ def search_events(movie=None, location=None,
     sql += f" ORDER BY {sort_order(sort)}"
     return db.query(sql, params)
 
-def event_exists(movie, location, showtime):
-    """True if an event with the exact same movie, location and showtime exists."""
+def event_exists(movie, location, showtime, exclude_id=None):
+    """True if an event with the exact same movie, location and showtime exists.
+    exclude_id omits one event from the check (used when editing that event)."""
     sql = """SELECT 1 FROM Events
              WHERE movie = ? AND location = ? AND showtime = ?"""
-    return bool(db.query(sql, [movie, location, showtime]))
+    params = [movie, location, showtime]
+    if exclude_id is not None:
+        sql += " AND id != ?"
+        params.append(exclude_id)
+    return bool(db.query(sql, params))
 
 def add_event(movie, location, showtime, users, new_tag, tags=None):
     """Create an event and its Viewings, Taggings and Can_modify_event rows
