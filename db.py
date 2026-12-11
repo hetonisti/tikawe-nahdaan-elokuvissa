@@ -5,6 +5,7 @@ from flask import g
 
 _wal_enabled = False
 
+
 def _enable_wal():
     """Switch the database to WAL journal mode, once at startup.
 
@@ -17,6 +18,7 @@ def _enable_wal():
     con.close()
     _wal_enabled = True
 
+
 def get_connection():
     if not _wal_enabled:
         _enable_wal()
@@ -26,6 +28,7 @@ def get_connection():
     # Writers wait up to 10 s for a held lock instead of failing immediately.
     con.execute("PRAGMA busy_timeout = 10000")
     return con
+
 
 def execute(sql, params=[]):
     con = get_connection()
@@ -38,8 +41,10 @@ def execute(sql, params=[]):
         # open transaction (and its write lock) behind.
         con.close()
 
+
 def last_insert_id():
     return g.last_insert_id
+
 
 def query(sql, params=[]):
     con = get_connection()
@@ -47,6 +52,7 @@ def query(sql, params=[]):
         return con.execute(sql, params).fetchall()
     finally:
         con.close()
+
 
 @contextmanager
 def transaction():
@@ -60,4 +66,3 @@ def transaction():
         raise
     finally:
         con.close()
-

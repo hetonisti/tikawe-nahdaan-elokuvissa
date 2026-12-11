@@ -1,11 +1,13 @@
 """Validation and small SQL helpers shared by routes and queries."""
 import datetime as dt
 
+
 def sql_placeholder(list):
     return ", ".join("?" for _ in list)
 
+
 def validate_string(input: str, max_length: int, min_length=1) -> dict:
-    output = {"valid" : True, "errors" : "", "input" : input}
+    output = {"valid": True, "errors": "", "input": input}
     errors = []
     if not input.strip():
         output["valid"] = False
@@ -19,8 +21,9 @@ def validate_string(input: str, max_length: int, min_length=1) -> dict:
     output["errors"] = ", ".join(errors)
     return output
 
+
 def validate_datetime(input: str) -> dict:
-    output = {"valid" : True, "errors" : "", "input" : input}
+    output = {"valid": True, "errors": "", "input": input}
     try:
         dt.datetime.fromisoformat(input)
     except ValueError:

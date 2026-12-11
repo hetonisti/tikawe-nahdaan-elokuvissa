@@ -2,9 +2,11 @@
 import db
 from utils import sql_placeholder
 
+
 def get_viewings():
     sql = "SELECT id, event_id, user_id FROM Viewings"
     return db.query(sql)
+
 
 def get_viewings_for(event_ids):
     placeholders = sql_placeholder(event_ids)
@@ -12,10 +14,12 @@ def get_viewings_for(event_ids):
     viewings = db.query(sql, event_ids)
     return viewings
 
+
 def search_viewings(user_ids):
     placeholders = sql_placeholder(user_ids)
     sql = f"SELECT event_id FROM Viewings WHERE user_id IN ({placeholders})"
     return db.query(sql, user_ids)
+
 
 def add_viewing(event_id, user_id):
     existing = db.query(
@@ -26,9 +30,11 @@ def add_viewing(event_id, user_id):
     sql = "INSERT INTO Viewings (event_id, user_id) VALUES (?, ?)"
     return db.execute(sql, [event_id, user_id])
 
+
 def remove_viewing(event_id, user_id):
     sql = "DELETE FROM Viewings WHERE event_id = ? AND user_id = ?"
     return db.execute(sql, [event_id, user_id])
+
 
 def get_viewing_user_ids(event_id):
     sql = "SELECT user_id FROM Viewings WHERE event_id = ?"

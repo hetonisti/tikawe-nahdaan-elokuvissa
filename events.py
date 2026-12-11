@@ -19,16 +19,20 @@ SORT_ORDERS = {
 }
 DEFAULT_SORT = "added_desc"
 
+
 def sort_order(sort):
     return SORT_ORDERS.get(sort, SORT_ORDERS[DEFAULT_SORT])
+
 
 def get_event(event_id):
     sql = "SELECT id, movie, location, showtime FROM Events WHERE id = ?"
     return db.query(sql, [event_id])
 
+
 def get_events(sort=DEFAULT_SORT):
     sql = f"SELECT id, movie, location, showtime FROM Events ORDER BY {sort_order(sort)}"
     return db.query(sql)
+
 
 def get_events_seen_by(user_id, sort=DEFAULT_SORT, page=1, per_page=24):
     where = "WHERE id IN (SELECT event_id FROM Viewings WHERE user_id = ?)"
@@ -42,6 +46,7 @@ def get_events_seen_by(user_id, sort=DEFAULT_SORT, page=1, per_page=24):
         ORDER BY {sort_order(sort)} LIMIT ? OFFSET ?""",
         [user_id, per_page, offset])
     return rows, page, total_pages, total
+
 
 def search_conditions(movie=None, location=None,
                       showtime_from=None, showtime_to=None,
@@ -78,6 +83,7 @@ def search_conditions(movie=None, location=None,
 
     return conditions, params
 
+
 def event_exists(movie, location, showtime, exclude_id=None):
     """True if an event with the exact same movie, location and showtime exists.
     exclude_id omits one event from the check (used when editing that event)."""
@@ -88,6 +94,7 @@ def event_exists(movie, location, showtime, exclude_id=None):
         sql += " AND id != ?"
         params.append(exclude_id)
     return bool(db.query(sql, params))
+
 
 def add_event(movie, location, showtime, users, new_tag, tags=None):
     """Create an event and its Viewings, Taggings and Can_modify_event rows
@@ -103,7 +110,8 @@ def add_event(movie, location, showtime, users, new_tag, tags=None):
         event_id = result.lastrowid
 
         if new_tag:
-            new_tag_id = con.execute("INSERT INTO Tags (tag) VALUES (?)", [new_tag]).lastrowid
+            new_tag_id = con.execute(
+                "INSERT INTO Tags (tag) VALUES (?)", [new_tag]).lastrowid
             tags.append(new_tag_id)
 
         for user_id in users:
@@ -117,7 +125,10 @@ def add_event(movie, location, showtime, users, new_tag, tags=None):
 
     return event_id
 
-def search(movie=None, location=None, showtime_from=None, showtime_to=None, user=None, message=None, tags=None, user_id=None, sort=DEFAULT_SORT, page=1, per_page=24):
+
+def search(
+        movie=None, location=None, showtime_from=None, showtime_to=None, user=None,
+        message=None, tags=None, user_id=None, sort=DEFAULT_SORT, page=1, per_page=24):
     # Each id-based filter is kept separate so they AND together, and so
     # "filter active but matched nothing" stays distinguishable from
     # "filter not used" in search_conditions.
@@ -129,7 +140,8 @@ def search(movie=None, location=None, showtime_from=None, showtime_to=None, user
     if user_id:
         user_ids.append(user_id)
     if user_ids:
-        user_event_ids = [r[0] for r in viewings_table.search_viewings(user_ids)]
+        user_event_ids = [r[0]
+                          for r in viewings_table.search_viewings(user_ids)]
     elif user:
         # A user fragment that matches no one must yield zero results.
         user_event_ids = []
@@ -157,11 +169,14 @@ def search(movie=None, location=None, showtime_from=None, showtime_to=None, user
 
     result_event_ids = [i[0] for i in result_events]
 
-    latest_messages = messages.get_latest_messages_for(result_event_ids) # event_id, message, user_id
-    event_tag_tagname = tags_table.get_tags_for(result_event_ids) # event_id, tag_id, tag
+    latest_messages = messages.get_latest_messages_for(
+        result_event_ids)  # event_id, message, user_id
+    event_tag_tagname = tags_table.get_tags_for(
+        result_event_ids)  # event_id, tag_id, tag
     viewings = viewings_table.get_viewings_for(result_event_ids)
 
     return result_events, latest_messages, event_tag_tagname, viewings, page, total_pages
+
 
 def can_user_modify(event_id, user_id):
     """True if user_id has modify rights for the event, can_modify is still 1,
@@ -173,20 +188,24 @@ def can_user_modify(event_id, user_id):
     if not rows or rows[0]["can_modify"] != 1:
         return False
     try:
-        created = dt.datetime.strptime(rows[0]["created_on"], "%Y-%m-%dT%H:%M:%S")
+        created = dt.datetime.strptime(
+            rows[0]["created_on"], "%Y-%m-%dT%H:%M:%S")
     except ValueError:
         return False
     return dt.datetime.now() - created <= dt.timedelta(minutes=5)
 
+
 def update_event(event_id, movie, location, showtime):
     sql = "UPDATE Events SET movie = ?, location = ?, showtime = ? WHERE id = ?"
     return db.execute(sql, [movie, location, showtime, event_id])
+
 
 def delete_event(event_id):
     """Delete an event and every row referencing it."""
     with db.transaction() as con:
         con.execute("DELETE FROM Taggings WHERE event_id = ?", [event_id])
         con.execute("DELETE FROM Viewings WHERE event_id = ?", [event_id])
-        con.execute("DELETE FROM Can_modify_event WHERE event_id = ?", [event_id])
+        con.execute(
+            "DELETE FROM Can_modify_event WHERE event_id = ?", [event_id])
         con.execute("DELETE FROM Messages WHERE event_id = ?", [event_id])
         con.execute("DELETE FROM Events WHERE id = ?", [event_id])
