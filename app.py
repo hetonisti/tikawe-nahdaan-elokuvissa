@@ -386,6 +386,8 @@ def delete_message_route(event_id, message_id):
     rows = get_message(message_id)
     if not rows or rows[0]["event_id"] != event_id:
         abort(404)
+    if rows[0]["user_id"] != session["user_id"]:
+        abort(403)
     delete_message(message_id, session["user_id"])
     flash("Poistit viestin.")
     return redirect(f"/event/{event_id}")
