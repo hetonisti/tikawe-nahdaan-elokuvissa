@@ -4,12 +4,6 @@ import db
 from utils import sql_placeholder
 
 
-def search_messages(message_fragment):
-    """Return event ids whose messages contain the fragment."""
-    sql = "SELECT event_id FROM Messages WHERE message LIKE ?"
-    return db.query(sql, [f"%{message_fragment}%"])
-
-
 def get_latest_messages_for(event_ids):
     """Return the newest message per event id, with author names."""
     placeholders = sql_placeholder(event_ids)

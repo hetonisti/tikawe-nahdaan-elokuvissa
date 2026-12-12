@@ -17,12 +17,6 @@ def search_user_and_password(username):
     return rows[0] if rows else None
 
 
-def search_user_by_name_fragment(username_fragment):
-    """Return ids of users whose username contains the fragment."""
-    sql = "SELECT id FROM Users WHERE username LIKE ?"
-    return db.query(sql, [f"%{username_fragment}%"])
-
-
 def get_usernames_for(user_ids):
     """Return id and username for the given user ids."""
     placeholders = sql_placeholder(user_ids)

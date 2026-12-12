@@ -15,13 +15,6 @@ def get_viewings_for(event_ids):
     return viewings
 
 
-def search_viewings(user_ids):
-    """Return event ids viewed by any of the given users."""
-    placeholders = sql_placeholder(user_ids)
-    sql = f"SELECT event_id FROM Viewings WHERE user_id IN ({placeholders})"
-    return db.query(sql, user_ids)
-
-
 def add_viewing(event_id, user_id):
     """Mark a user as having seen an event, ignoring duplicates."""
     existing = db.query(

@@ -78,7 +78,7 @@ def main():
     if os.path.exists(database_file):
         sys.exit(f"ERROR: {database_file} already exists.")
 
-    with open(SCHEMA_FILE) as f:
+    with open(SCHEMA_FILE, encoding="utf-8") as f:
         schema = f.read()
 
     con = sqlite3.connect(database_file)

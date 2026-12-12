@@ -22,13 +22,6 @@ def get_or_create_tag(tag_name):
     return tag_id
 
 
-def get_tag_names_for(tag_ids):
-    """Return id and name of each tag in tag_ids."""
-    placeholders = sql_placeholder(tag_ids)
-    sql = f"SELECT id, tag FROM Tags WHERE id IN ({placeholders})"
-    return db.query(sql, tag_ids)
-
-
 def get_tags_for(event_ids):
     """Return the given events' taggings joined with tag names."""
     placeholders = sql_placeholder(event_ids)
@@ -40,14 +33,6 @@ def get_tags_for(event_ids):
     )
     taggings = db.query(sql, event_ids)
     return taggings
-
-
-def search_taggings(tag_ids):
-    """Return event ids tagged with any of the given tag ids."""
-    tag_ids = [int(tag_id) for tag_id in tag_ids]
-    placeholders = sql_placeholder(tag_ids)
-    sql = f"SELECT event_id FROM Taggings WHERE tag_id IN ({placeholders})"
-    return db.query(sql, tag_ids)
 
 
 def get_event_tags_with_counts(event_id, user_id):

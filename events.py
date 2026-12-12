@@ -4,7 +4,6 @@ import datetime as dt
 
 import db
 import messages
-import users
 import viewings as viewings_table
 import tags as tags_table
 from utils import sql_placeholder
@@ -31,12 +30,6 @@ def get_event(event_id):
     return db.query(sql, [event_id])
 
 
-def get_events(sort=DEFAULT_SORT):
-    """Return all events, newest first."""
-    sql = f"SELECT id, movie, location, showtime FROM Events ORDER BY {sort_order(sort)}"
-    return db.query(sql)
-
-
 def get_events_seen_by(user_id, sort=DEFAULT_SORT, page=1, per_page=24):
     """Return a user's events with paging: (rows, page, total_pages, total)."""
     where = "WHERE id IN (SELECT event_id FROM Viewings WHERE user_id = ?)"
@@ -54,22 +47,43 @@ def get_events_seen_by(user_id, sort=DEFAULT_SORT, page=1, per_page=24):
 
 def search_conditions(movie=None, location=None,
                       showtime_from=None, showtime_to=None,
-                      user_event_ids=None, message_event_ids=None, tag_event_ids=None):
-    """WHERE conditions for the event search. Each id list is an active
-    filter: None means the filter is unused, an empty list means it was
-    used but matched nothing (which must yield zero results, not all)."""
+                      user=None, user_id=None, message=None, tags=None):
+    """WHERE conditions for the event search.
+
+    Filters AND together. The user fragment and exact user_id are one
+    filter and OR within it. Each id-based filter is an IN-subquery, so it
+    stays correct and fast even when it matches hundreds of thousands of
+    events; an active filter that matches nothing yields an empty
+    subquery, and thus zero results.
+    """
     conditions = []
     params = []
 
-    for event_ids in (user_event_ids, message_event_ids, tag_event_ids):
-        if event_ids is None:
-            continue
-        if event_ids:
-            placeholders = sql_placeholder(event_ids)
-            conditions.append(f"id IN ({placeholders})")
-            params.extend(event_ids)
-        else:
-            conditions.append("0 = 1")  # filter active, no matches
+    if user or user_id is not None:
+        user_filters = []
+        user_params = []
+        if user:
+            user_filters.append(
+                "user_id IN (SELECT id FROM Users WHERE username LIKE ?)")
+            user_params.append(f"%{user}%")
+        if user_id is not None:
+            user_filters.append("user_id = ?")
+            user_params.append(user_id)
+        conditions.append("id IN (SELECT event_id FROM Viewings WHERE "
+                          f"{' OR '.join(user_filters)})")
+        params.extend(user_params)
+
+    if message:
+        conditions.append(
+            "id IN (SELECT event_id FROM Messages WHERE message LIKE ?)")
+        params.append(f"%{message}%")
+
+    if tags:
+        tags = [int(tag_id) for tag_id in tags]
+        placeholders = sql_placeholder(tags)
+        conditions.append("id IN (SELECT event_id FROM Taggings "
+                          f"WHERE tag_id IN ({placeholders}))")
+        params.extend(tags)
 
     if movie:
         conditions.append("movie LIKE ?")
@@ -133,34 +147,10 @@ def add_event(movie, location, showtime, users_raw, new_tag, tags_raw=None):
 def search(
         movie=None, location=None, showtime_from=None, showtime_to=None, user=None,
         message=None, tags=None, user_id=None, sort=DEFAULT_SORT, page=1, per_page=24):
-    # Each id-based filter is kept separate so they AND together, and so
-    # "filter active but matched nothing" stays distinguishable from
-    # "filter not used" in search_conditions.
     """Filter events by all criteria, page results, and load tags, viewings and latest messages."""
-    user_event_ids = message_event_ids = tag_event_ids = None
-
-    user_ids = []
-    if user:
-        user_ids += [r["id"] for r in users.search_user_by_name_fragment(user)]
-    if user_id:
-        user_ids.append(user_id)
-    if user_ids:
-        user_event_ids = [r["event_id"]
-                          for r in viewings_table.search_viewings(user_ids)]
-    elif user:
-        # A user fragment that matches no one must yield zero results.
-        user_event_ids = []
-
-    if message:
-        message_event_ids = [r["event_id"]
-                             for r in messages.search_messages(message)]
-
-    if tags:
-        tag_event_ids = [r["event_id"]
-                         for r in tags_table.search_taggings(tags)]
-
-    conditions, params = search_conditions(movie, location, showtime_from, showtime_to,
-                                           user_event_ids, message_event_ids, tag_event_ids)
+    conditions, params = search_conditions(
+        movie, location, showtime_from, showtime_to,
+        user=user, user_id=user_id, message=message, tags=tags)
     where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
     order = sort_order(sort)
 
