@@ -46,33 +46,31 @@ def get_events_seen_by(user_id, sort=DEFAULT_SORT, page=1, per_page=24):
     return rows, page, total_pages, total
 
 
-def search_conditions(movie=None, location=None,
-                      showtime_from=None, showtime_to=None,
-                      user=None, user_id=None, message=None, tags=None):
+def search_conditions(criteria):
     """WHERE conditions for the event search.
 
-    Filters AND together. The user fragment and exact user_id are one
-    filter and OR within it. Each id-based filter is an IN-subquery, so it
-    stays correct and fast even when it matches hundreds of thousands of
-    events; an active filter that matches nothing yields an empty
-    subquery, and thus zero results.
+    criteria is a dict with optional keys movie, location, showtime_from,
+    showtime_to, user and message, and tags as a list. Filters AND
+    together. The user filter is an IN-subquery, so it stays correct and
+    fast even when it matches hundreds of thousands of events; an active
+    filter that matches nothing yields an empty subquery, and thus zero
+    results.
     """
+    movie = criteria.get("movie", "")
+    location = criteria.get("location", "")
+    showtime_from = criteria.get("showtime_from", "")
+    showtime_to = criteria.get("showtime_to", "")
+    user = criteria.get("user", "")
+    message = criteria.get("message", "")
+    tags = criteria.get("tags", [])
     conditions = []
     params = []
 
-    if user or user_id is not None:
-        user_filters = []
-        user_params = []
-        if user:
-            user_filters.append(
-                "user_id IN (SELECT id FROM Users WHERE username LIKE ?)")
-            user_params.append(f"%{user}%")
-        if user_id is not None:
-            user_filters.append("user_id = ?")
-            user_params.append(user_id)
-        conditions.append("id IN (SELECT event_id FROM Viewings WHERE "
-                          f"{' OR '.join(user_filters)})")
-        params.extend(user_params)
+    if user:
+        conditions.append(
+            "id IN (SELECT event_id FROM Viewings WHERE user_id IN "
+            "(SELECT id FROM Users WHERE username LIKE ?))")
+        params.append(f"%{user}%")
 
     if message:
         conditions.append(
@@ -115,19 +113,28 @@ def event_exists(movie, location, showtime, exclude_id=None):
     return bool(db.query(sql, params))
 
 
-def add_event(movie, location, showtime, users_raw, new_tag, tags_raw=None):
-    """Create an event and its Viewings, Taggings and Can_modify_event rows
-    in one transaction. Form-derived ids arrive as strings."""
-    user_ids = [int(u) for u in users_raw]
-    tags = [int(t) for t in tags_raw] if tags_raw else []
+def add_event(form, creator_id):
+    """Create an event with its Viewings, Taggings and Can_modify_event rows
+    in one transaction.
+
+    form is the submitted create-event dict (see the /events/create
+    route): movie, location and showtime as strings, users and tags as
+    string lists, new-tag as an optional string. The creator is always
+    added first as a viewer with modify rights; duplicate participants
+    after them are dropped.
+    """
+    user_ids = list(dict.fromkeys(
+        [creator_id] + [int(u) for u in form["users"]]))
+    tags = [int(t) for t in form["tags"]]
     created_on = dt.datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
 
     with db.transaction() as con:
         result = con.execute(
             "INSERT INTO Events (movie, location, showtime, created_on) VALUES (?, ?, ?, ?)",
-            [movie, location, showtime, created_on])
+            [form["movie"], form["location"], form["showtime"], created_on])
         event_id = result.lastrowid
 
+        new_tag = form.get("new-tag", "").strip()
         if new_tag:
             result = con.execute(
                 "INSERT INTO Tags (tag) VALUES (?)", [new_tag])
@@ -147,26 +154,21 @@ def add_event(movie, location, showtime, users_raw, new_tag, tags_raw=None):
     return event_id
 
 
-def search(
-        movie=None, location=None, showtime_from=None, showtime_to=None, user=None,
-        message=None, tags=None, user_id=None, sort=DEFAULT_SORT, page=1, per_page=24):
-    """Filter events by all criteria, page results, and load tags, viewings and latest messages."""
-    conditions, params = search_conditions(
-        movie, location, showtime_from, showtime_to,
-        user=user, user_id=user_id, message=message, tags=tags)
+def search(criteria, sort=DEFAULT_SORT, page=1, per_page=24):
+    """Filter events by the given criteria dict, page results, and load
+    tags, viewings and latest messages."""
+    conditions, params = search_conditions(criteria)
     where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
-    order = sort_order(sort)
 
     total = db.query(
         f"SELECT COUNT(*) AS total FROM Events{where}", params)[0]["total"]
     total_pages = max(1, -(-total // per_page))
     page = max(1, min(page, total_pages))
-    offset = (page - 1) * per_page
 
     result_events = db.query(  # event_id, movie, location, showtime
         f"SELECT id, movie, location, showtime FROM Events{where} "
-        f"ORDER BY {order} LIMIT ? OFFSET ?",
-        params + [per_page, offset])
+        f"ORDER BY {sort_order(sort)} LIMIT ? OFFSET ?",
+        params + [per_page, (page - 1) * per_page])
 
     result_event_ids = [i["id"] for i in result_events]
 

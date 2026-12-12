@@ -199,7 +199,7 @@ def index():
     """Front page: events with paging and sorting."""
     sort = pick_sort()
     result_events, latest_messages, event_tag_tagname, viewings, page, total_pages = search_in_db(
-        sort=sort, page=pick_page())
+        {}, sort=sort, page=pick_page())
     tags = get_tags()
     return render_template("index.html",
                            tags=tags, result_events=result_events, latest_messages=latest_messages,
@@ -210,26 +210,25 @@ def index():
 @app.route("/search", methods=["GET"])
 def search():
     """/search: filter events by the form's criteria."""
-    movie = request.args.get("movie", "").strip()
-    location = request.args.get("location", "").strip()
-    showtime_from = request.args.get("showtime_from", "").strip()
-    showtime_to = request.args.get("showtime_to", "").strip()
-    user = request.args.get("user", "").strip()
-    message = request.args.get("message", "").strip()
-    used_tags = request.args.getlist("tags")
+    criteria = {
+        "movie": request.args.get("movie", "").strip(),
+        "location": request.args.get("location", "").strip(),
+        "showtime_from": request.args.get("showtime_from", "").strip(),
+        "showtime_to": request.args.get("showtime_to", "").strip(),
+        "user": request.args.get("user", "").strip(),
+        "message": request.args.get("message", "").strip(),
+        "tags": request.args.getlist("tags"),
+    }
     sort = pick_sort()
     result_events, latest_messages, event_tag_tagname, viewings, page, total_pages = search_in_db(
-        movie, location, showtime_from, showtime_to,
-        user, message, used_tags, sort=sort, page=pick_page())
+        criteria, sort=sort, page=pick_page())
     tags = get_tags()
     # Refill the search form with the arguments that were used.
-    filled = {"movie": movie, "location": location, "showtime_from": showtime_from,
-              "showtime_to": showtime_to, "user": user, "message": message,
-              "tags": used_tags}
     return render_template("index.html",
                            tags=tags, result_events=result_events, latest_messages=latest_messages,
                            event_tag_tagname=event_tag_tagname, viewings=viewings, sort=sort,
-                           page=page, total_pages=total_pages, filled=filled)
+                           page=page, total_pages=total_pages,
+                           filled=criteria)
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -602,12 +601,7 @@ def create_event():
         return render_template("create_event.html",
                                users=users, tags=tags, filled=filled, errors=errors)
 
-    users = [session["user_id"]] + [int(u)
-                                    for u in request.form.getlist("users")]
-    # dedupe, keeping the creator (first) first
-    users = list(dict.fromkeys(users))
-    tags = [int(t) for t in request.form.getlist("tags")]
-    add_event_in_db(movie, location, showtime, users, new_tag.strip(), tags)
+    add_event_in_db(filled, session["user_id"])
 
     flash(f"Lisäsit elokuvan {movie}")
 
