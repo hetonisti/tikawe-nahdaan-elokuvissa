@@ -18,9 +18,28 @@ Näytöksiä voi selata ja hakea sijainnin, osallistujien, elokuvan, tägien, ja
 Käyttäjäsivulla näkee käyttäjästä tilastoja, näytökset, joihin on osallistunut, ja omat kommentit.
 <br><br>
 
-**Muista:**
+**Kielet**
 
 Sovelluksen käyttöliittymän ja README.md-tiedoston kieli on suomi. Sovelluksen teknisen toteutuksen (koodi, tietokanta, commit-viestit) kieli on englanti.
+
+**Tehokkuus**
+
+schema.sql:ään on toteutettu viisi indeksiä.
+Näitä on testattu sadalla tuhannella näytöksellä, joissa on kymmenen viestiä, kymmenen tagia, ja 3-5 käyttäjää. Käyttäjiä tietokannassa oli 1000.
+Sivun latausajat (etusivu/hakusivu) kolmella eri indeksikonfiguraatiolla:
+
+| Konfiguraatio               | Viimeksi lisätyt ensin | Näytösaika: vanhin ensin | Nimi (Ö-A)  |
+|-----------------------------|------------------------|--------------------------|-------------|
+| Ilman indeksejä             | 0,3 s                  | 0,3-0,5 s                | 0,4–0,5 s   |
+| Vain Events-taulun indeksit | 0,3 s                  | 0,3 s                    | 0,3–0,4 s   |
+| Kaikki indeksit             | enintään 0,04 s        | 0,04 s                   | 0,08–0,21 s |
+
+Mittaukset tehtiin ensimmäisestä ja toisesta sivusta, sekä joistakin myöhemmistä sivuista kuten 2009.
+Myöhemmin tulevat sivut olivat järestään hieman hitaampia kuin ensimmäinen sivu.
+Tuloksista nähdään, että tagauksien ja viestien indeksointi on paljon tärkeämpää suorituskyvyn kannalta kuin näytösten indeksointi.
+Nämä tiedot haetaan omilla SQL-kyselyillään events.py:n näytöstenhakufunktiossa search().
+Tulokset voivat viitata siihen, että search() saattaisi tehostua, jos koko haun toteuttaisi yhtenä aika monimutkaisena SQL-kyselynä.
+Toisaalta indeksit nopeuttavat hakua mukavasti, ja testatulla tietomäärällä search() toimii tarpeeksi hyvin.
 
 
 **Ohjeet sovelluksen kokeiluun omalla koneella:**
