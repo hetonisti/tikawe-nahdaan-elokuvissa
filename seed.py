@@ -1,8 +1,8 @@
 """Seed a very large test database for paging and performance testing.
 
 Usage:
-    venv/bin/python seed_big.py [database_file]
-    or in (venv): python3 seed_big.py [database_file]
+    venv/bin/python seed.py [database_file]
+    or in (venv): python3 seed.py [database_file]
 
 Creates the given database file (default: database.db) and fills it with:
 

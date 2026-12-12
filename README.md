@@ -51,7 +51,7 @@ deactivate
 
 Kun SQLite3 on asennettuna, ja virtuaaliympäristö päällä, voit luoda esimerkkidatalla populoidun tietokannan komennolla (jos haluat tyhjän tietokannan käytä komentoa "sqlite3 database.db < schema.sql"):
 ```
-python3 seed_big.py
+python3 seed.py
 ```
 
 
