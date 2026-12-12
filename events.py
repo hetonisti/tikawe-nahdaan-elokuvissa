@@ -1,6 +1,7 @@
 """CRUD and search functions for the Events table,
 plus the cross-table event search orchestration."""
 import datetime as dt
+from sqlite3 import DatabaseError
 
 import db
 import messages
@@ -130,6 +131,8 @@ def add_event(movie, location, showtime, users_raw, new_tag, tags_raw=None):
         if new_tag:
             result = con.execute(
                 "INSERT INTO Tags (tag) VALUES (?)", [new_tag])
+            if result.lastrowid is None:
+                raise DatabaseError("INSERT did not return a row id")
             tags.append(result.lastrowid)
 
         for user_id in user_ids:
