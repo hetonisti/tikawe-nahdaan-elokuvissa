@@ -80,7 +80,7 @@
     <div class="event-grid">
       {% for m in user_messages %}
         <figure class="event-comment">
-          <blockquote><p>“{{ m.message }}”</p></blockquote>
+          <blockquote><p>{{ m.message | show_lines }}</p></blockquote>
           <figcaption>— {{ m.username }} · <a href="/event/{{ m.event_id }}">{{ m.movie }}</a></figcaption>
           {% if session.user_id == m.user_id %}
           <div class="comment-actions">

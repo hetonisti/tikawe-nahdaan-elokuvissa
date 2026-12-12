@@ -133,7 +133,7 @@
 
         {% for m in latest_messages if m.event_id == event_id %}
           <figure class="event-comment">
-            <blockquote><p>“{{ m.message }}”</p></blockquote>
+            <blockquote><p>{{ m.message | show_limited_lines }}</p></blockquote>
             <figcaption>— {{ m.username }}</figcaption>
           </figure>
         {% endfor %}

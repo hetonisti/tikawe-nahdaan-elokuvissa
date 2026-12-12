@@ -21,7 +21,7 @@
       <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
       <div class="field">
         <label for="message">Viesti</label>
-        <input id="message" name="message" type="text" value="{{ message }}" maxlength="500" required>
+        <textarea id="message" name="message" rows="3" maxlength="500" required>{{ message }}</textarea>
       </div>
       <div class="form-footer">
         <a class="link-button" href="{% if next == 'profile' %}/profile/{{ session.user_id }}{% else %}/event/{{ event_id }}{% endif %}">Peruuta</a>

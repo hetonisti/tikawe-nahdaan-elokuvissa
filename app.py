@@ -4,6 +4,7 @@ import sqlite3
 from urllib.parse import urlencode
 import secrets
 from functools import wraps
+import markupsafe
 from flask import Flask
 from flask import abort, flash, redirect, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -177,6 +178,22 @@ def handle_exception(_e):
     return render_template(
         "error.html", code=500, heading="Virhe", text=ERROR_TEXTS[500]), 500
 
+
+@app.template_filter()
+def show_lines(content):
+    """Jinja filter to safely show message '\n' as <br />"""
+    content = str(markupsafe.escape(content))
+    content = content.replace("\n", "<br />")
+    return markupsafe.Markup(content)
+
+@app.template_filter()
+def show_limited_lines(content):
+    """Jinja filter to safely show message '\n' as <br />"""
+    content = str(markupsafe.escape(content))
+    if content.count("\n") > 3:
+        content = "\n".join(content.split("\n", 3)[:3]) + "\n..."
+    content = content.replace("\n", "<br />")
+    return markupsafe.Markup(content)
 
 @app.route("/")
 def index():
