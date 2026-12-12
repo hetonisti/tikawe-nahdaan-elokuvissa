@@ -128,9 +128,9 @@ def add_event(movie, location, showtime, users_raw, new_tag, tags_raw=None):
         event_id = result.lastrowid
 
         if new_tag:
-            new_tag_id = con.execute(
-                "INSERT INTO Tags (tag) VALUES (?)", [new_tag]).lastrowid
-            tags.append(new_tag_id)
+            result = con.execute(
+                "INSERT INTO Tags (tag) VALUES (?)", [new_tag])
+            tags.append(result.lastrowid)
 
         for user_id in user_ids:
             con.execute("INSERT INTO Viewings (event_id, user_id) VALUES (?, ?)",

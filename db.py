@@ -49,6 +49,19 @@ def last_insert_id():
     return g.last_insert_id
 
 
+def inserted_id(cursor):
+    """Return the row id of a completed INSERT as a plain int.
+
+    sqlite3 types lastrowid as int | None: it is None only for statements
+    that insert no row, so a None here means a wrong statement was passed
+    in. Raised as sqlite3.DatabaseError so it flows through the same
+    error handling as every other database failure.
+    """
+    if cursor.lastrowid is None:
+        raise sqlite3.DatabaseError("statement did not insert a row")
+    return cursor.lastrowid
+
+
 def query(sql, params=[]):
     """Run a read statement and return all rows."""
     con = get_connection()

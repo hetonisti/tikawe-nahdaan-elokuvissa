@@ -139,6 +139,28 @@ ERROR_TEXTS = {
     500: "Sivustolla tapahtui odottamaton virhe. Yritä uudelleen.",
 }
 
+DB_ERROR_TEXT = (
+    "Tietokantavirhe. Voit yrittää toimintoa uudelleen. "
+    "Jos ongelma jatkuu, ota yhteyttä ylläpitäjään."
+)
+
+
+@app.errorhandler(sqlite3.Error)
+def handle_database_error(_e):
+    """Graceful page or flash for every database failure.
+
+    After a form submission (the usual way a database error happens) a
+    flash plus redirect shows the message on a working page. On GET the
+    page itself may be the broken one, so render the error page instead
+    of redirecting into a possible loop.
+    """
+    app.logger.exception("Database error")
+    if request.method == "POST":
+        flash(DB_ERROR_TEXT, "error")
+        return redirect("/")
+    return render_template(
+        "error.html", code=500, heading="Tietokantavirhe", text=DB_ERROR_TEXT), 500
+
 
 @app.errorhandler(HTTPException)
 def handle_http_exception(e):
