@@ -84,8 +84,8 @@
           <figcaption>— {{ m[3] }} · <a href="/event/{{ m[1] }}">{{ m[6] }}</a></figcaption>
           {% if session.user_id == m[2] %}
           <div class="comment-actions">
-            <a href="/event/{{ m[1] }}/message/{{ m[0] }}/edit">Muokkaa</a>
-            <form method="post" action="/event/{{ m[1] }}/message/{{ m[0] }}/delete">
+            <a href="/event/{{ m[1] }}/message/{{ m[0] }}/edit?next=profile">Muokkaa</a>
+            <form method="post" action="/event/{{ m[1] }}/message/{{ m[0] }}/delete?next=profile">
               <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
               <button class="link-button" type="submit">Poista</button>
             </form>

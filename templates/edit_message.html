@@ -17,14 +17,14 @@
     </div>
     {% endif %}
 
-    <form method="post" action="/event/{{ event_id }}/message/{{ message_id }}/edit">
+    <form method="post" action="/event/{{ event_id }}/message/{{ message_id }}/edit{% if next == 'profile' %}?next=profile{% endif %}">
       <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
       <div class="field">
         <label for="message">Viesti</label>
         <input id="message" name="message" type="text" value="{{ message }}" maxlength="500" required>
       </div>
       <div class="form-footer">
-        <a class="link-button" href="/event/{{ event_id }}">Peruuta</a>
+        <a class="link-button" href="{% if next == 'profile' %}/profile/{{ session.user_id }}{% else %}/event/{{ event_id }}{% endif %}">Peruuta</a>
         <button class="primary-button" type="submit">Tallenna</button>
       </div>
     </form>

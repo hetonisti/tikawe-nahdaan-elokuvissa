@@ -53,7 +53,7 @@ from users import (
 )
 
 app = Flask(__name__)
-app.secret_key = config.secret_key
+app.secret_key = config.SECRET_KEY
 
 # Length limits for user input (in characters)
 MAX_USERNAME_LENGTH = 50
@@ -89,9 +89,20 @@ def login_required(f):
         """Preserve the wrapped view's metadata; check login before calling it."""
         if "user_id" not in session:
             flash("Ole hyvä, ja kirjaudu sisään.")
+            # Remember where the user was headed so login can send them back.
+            session["next"] = request.full_path.rstrip("?")
             return redirect("/login")
         return f(*args, **kwargs)
     return wrapper
+
+def redirect_after_message_change(event_id):
+    """After editing or deleting a message, return to the page the request
+    came from: the profile page when the request says next=profile
+    (whitelisted, so the value can't be abused as an open redirect),
+    otherwise the event page."""
+    if request.values.get("next") == "profile":
+        return redirect(f"/profile/{session['user_id']}")
+    return redirect(f"/event/{event_id}")
 
 
 def pick_sort():
@@ -199,6 +210,10 @@ def login():
         session["user_id"] = user["id"]
         session["csrf_token"] = secrets.token_hex(16)
         flash("Kirjauduit sisään")
+        # Return the user to the page that required login, when safe.
+        next_url = session.pop("next", None)
+        if next_url and next_url.startswith("/"):
+            return redirect(next_url)
         return redirect("/")
     else:
         flash("Virhe: Väärä tunnus tai salasana", "error")
@@ -475,10 +490,11 @@ def edit_message(event_id, message_id):
                 message=request.form["message"], errors=validation["errors"])
         update_message(message_id, session["user_id"], message)
         flash("Muokkasit viestiä.")
-        return redirect(f"/event/{event_id}")
+        return redirect_after_message_change(event_id)
     return render_template("edit_message.html",
                            event_id=event_id, message_id=message_id,
-                           message=rows[0]["message"], errors="")
+                           message=rows[0]["message"], errors="",
+                           next=request.args.get("next"))
 
 
 @app.route("/event/<int:event_id>/message/<int:message_id>/delete", methods=["POST"])
@@ -493,7 +509,7 @@ def delete_message_route(event_id, message_id):
         abort(403)
     delete_message(message_id, session["user_id"])
     flash("Poistit viestin.")
-    return redirect(f"/event/{event_id}")
+    return redirect_after_message_change(event_id)
 
 
 @app.route("/event/<int:event_id>/tag", methods=["POST"])
