@@ -56,18 +56,17 @@ from users import (
 app = Flask(__name__)
 app.secret_key = config.SECRET_KEY
 
-# Length limits for user input (in characters)
-MAX_USERNAME_LENGTH = 50
-MIN_PASSWORD_LENGTH = 8
-MAX_PASSWORD_LENGTH = 64
-MAX_MESSAGE_LENGTH = 500
-MAX_TAG_LENGTH = 50
-MAX_NAME_LENGTH = 200  # movie titles and locations
-USERNAME_EXTRA_CHARS = "_.-"  # allowed in usernames besides letters and digits
-USERNAME_CHARS_TEXT = "kirjaimet, numerot, ja merkit " + " ".join(USERNAME_EXTRA_CHARS)
+from utils import (
+    MAX_MESSAGE_LENGTH,
+    MAX_PASSWORD_LENGTH,
+    MAX_TAG_LENGTH,
+    MAX_USERNAME_LENGTH,
+    MIN_PASSWORD_LENGTH,
+    USERNAME_CHARS_TEXT,
+)
 
 # Requirement texts for the signup form tooltips, derived from the limits
-# above so they can't drift out of sync with the real validation.
+# in utils so they can't drift out of sync with the real validation.
 app.jinja_env.globals["username_requirements"] = (
     f"1–{MAX_USERNAME_LENGTH} merkkiä. Vain {USERNAME_CHARS_TEXT}."
 )
@@ -286,14 +285,13 @@ def create_user():
     username = request.form["username"].strip()
     password1 = request.form["password1"]
     password2 = request.form["password2"]
-    username_validation = utils.validate_string(username, MAX_USERNAME_LENGTH)
+    username_validation = utils.validate_username(username)
     if not username_validation["valid"]:
-        flash(
-            f"Virhe: Tunnus ei kelpaa: {username_validation["errors"]}", "error")
-        filled = {"username": username}
-        return render_template("signup.html", filled=filled)
-    if not all(ch.isalnum() or ch in USERNAME_EXTRA_CHARS for ch in username):
-        flash(f"Virhe: Tunnuksessa kelpaavat vain {USERNAME_CHARS_TEXT}", "error")
+        errors = username_validation["errors"]
+        if "kelpaavat vain" in errors:
+            flash(f"Virhe: Tunnuksessa {errors}", "error")
+        else:
+            flash(f"Virhe: Tunnus ei kelpaa: {errors}", "error")
         filled = {"username": username}
         return render_template("signup.html", filled=filled)
     password_validation = utils.validate_string(
@@ -426,27 +424,7 @@ def edit_event(event_id):
     location = request.form["location"].strip()
     showtime = request.form["showtime"].strip()
     kept = [int(u) for u in request.form.getlist("viewings")]
-    errors = []
-    if not movie:
-        errors.append("nimi vaaditaan")
-    else:
-        movie_validation = utils.validate_string(movie, MAX_NAME_LENGTH)
-        if not movie_validation["valid"]:
-            errors.append(
-                f"nimi ei täyttänyt vaatimuksia: {movie_validation["errors"]}")
-    if not location:
-        errors.append("sijainti vaaditaan")
-    else:
-        location_validation = utils.validate_string(location, MAX_NAME_LENGTH)
-        if not location_validation["valid"]:
-            errors.append(
-                f"sijainti ei täyttänyt vaatimuksia: {location_validation["errors"]}")
-    if not showtime:
-        errors.append("näytösaika vaaditaan")
-    else:
-        showtime_validation = utils.validate_datetime(showtime)
-        if not showtime_validation["valid"]:
-            errors.append("näytösaika on virheellinen")
+    errors = utils.validate_event_fields(movie, location, showtime)
     if not kept:
         errors.append("valitse vähintään yksi käyttäjä näytökseen")
     if event_exists(movie, location, showtime, exclude_id=event_id):
@@ -610,38 +588,10 @@ def create_event():
         "tags": request.form.getlist("tags"),
         "new-tag": new_tag,
     }
-    errors = []
-    if not movie:
-        errors.append("nimi vaaditaan")
-    else:
-        movie_validation = utils.validate_string(movie, MAX_NAME_LENGTH)
-        if not movie_validation["valid"]:
-            errors.append(
-                f"nimi ei täyttänyt vaatimuksia: {movie_validation["errors"]}")
-
-    if not location:
-        errors.append("sijainti vaaditaan")
-    else:
-        location_validation = utils.validate_string(location, MAX_NAME_LENGTH)
-        if not location_validation["valid"]:
-            errors.append(
-                f"sijainti ei täyttänyt vaatimuksia: {location_validation["errors"]}")
-
-    if not showtime:
-        errors.append("näytösaika vaaditaan")
-    else:
-        showtime_validation = utils.validate_datetime(showtime)
-        if not showtime_validation["valid"]:
-            errors.append("näytösaika on virheellinen")
+    errors = utils.validate_event_fields(movie, location, showtime, new_tag)
 
     if not request.form.getlist("users"):
         errors.append("valitse vähintään yksi muu käyttäjä näytökseen")
-
-    if new_tag:
-        new_tag_validation = utils.validate_string(new_tag, MAX_TAG_LENGTH)
-        if not new_tag_validation["valid"]:
-            errors.append(
-                f"uusi tagi ei kelpaa: {new_tag_validation["errors"]}")
 
     if event_exists(movie, location, showtime):
         errors.append("tämä näytös on jo olemassa!")
