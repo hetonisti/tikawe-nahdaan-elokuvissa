@@ -258,10 +258,10 @@ def login():
         if next_url and next_url.startswith("/"):
             return redirect(next_url)
         return redirect("/")
-    else:
-        flash("Virhe: Väärä tunnus tai salasana", "error")
-        filled = {"username": username}
-        return render_template("login.html", filled=filled)
+
+    flash("Virhe: Väärä tunnus tai salasana", "error")
+    filled = {"username": username}
+    return render_template("login.html", filled=filled)
 
 
 @app.route("/logout")
