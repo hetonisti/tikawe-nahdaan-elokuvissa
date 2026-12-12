@@ -205,7 +205,7 @@ def index():
     return render_template("index.html",
                            tags=tags, result_events=result_events, latest_messages=latest_messages,
                            event_tag_tagname=event_tag_tagname, viewings=viewings, sort=sort,
-                           page=page, total_pages=total_pages)
+                           page=page, total_pages=total_pages, filled={})
 
 
 @app.route("/search", methods=["GET"])
@@ -217,16 +217,20 @@ def search():
     showtime_to = request.args.get("showtime_to", "").strip()
     user = request.args.get("user", "").strip()
     message = request.args.get("message", "").strip()
-    tags = request.args.getlist("tags")
+    used_tags = request.args.getlist("tags")
     sort = pick_sort()
     result_events, latest_messages, event_tag_tagname, viewings, page, total_pages = search_in_db(
         movie, location, showtime_from, showtime_to,
-        user, message, tags, sort=sort, page=pick_page())
+        user, message, used_tags, sort=sort, page=pick_page())
     tags = get_tags()
+    # Refill the search form with the arguments that were used.
+    filled = {"movie": movie, "location": location, "showtime_from": showtime_from,
+              "showtime_to": showtime_to, "user": user, "message": message,
+              "tags": used_tags}
     return render_template("index.html",
                            tags=tags, result_events=result_events, latest_messages=latest_messages,
                            event_tag_tagname=event_tag_tagname, viewings=viewings, sort=sort,
-                           page=page, total_pages=total_pages)
+                           page=page, total_pages=total_pages, filled=filled)
 
 
 @app.route("/login", methods=["GET", "POST"])

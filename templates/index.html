@@ -39,27 +39,27 @@
       <div class="form-grid">
         <div class="field field-movie">
           <label for="movie">Elokuvan nimi</label>
-          <input id="movie" name="movie" type="search" maxlength="200">
+          <input id="movie" name="movie" type="search" value="{{ filled.movie }}" maxlength="200">
         </div>
         <div class="field field-location">
           <label for="location">Sijainti</label>
-          <input id="location" name="location" type="text" maxlength="200">
+          <input id="location" name="location" type="text" value="{{ filled.location }}" maxlength="200">
         </div>
         <div class="field">
           <label for="showtime-from">Näytösaika alkaen</label>
-          <input id="showtime-from" name="showtime_from" type="datetime-local">
+          <input id="showtime-from" name="showtime_from" value="{{ filled.showtime_from }}" type="datetime-local">
         </div>
         <div class="field">
           <label for="showtime-to">Näytösaika asti</label>
-          <input id="showtime-to" name="showtime_to" type="datetime-local">
+          <input id="showtime-to" name="showtime_to" value="{{ filled.showtime_to }}" type="datetime-local">
         </div>
         <div class="field field-user">
           <label for="user">Käyttäjän nimimerkki</label>
-          <input id="user" name="user" type="text" maxlength="200" autocapitalize="none" spellcheck="false">
+          <input id="user" name="user" type="text" value="{{ filled.user }}" maxlength="200" autocapitalize="none" spellcheck="false">
         </div>
         <div class="field comment-field">
           <label for="message">Viestien sisältö</label>
-          <input id="message" name="message" type="search" maxlength="500">
+          <input id="message" name="message" type="search" value="{{ filled.message }}" maxlength="500">
         </div>
         <div class="field field-sort">
           <label for="sort">Järjestys</label>
@@ -72,13 +72,13 @@
           <div class="pill-options">
             {% if tags %}
               {% for tag in tags %}
-              <label class="pill-option"><input type="checkbox" name="tags" value="{{ tag.id }}"><span>{{ tag.tag }}</span></label>
+              <label class="pill-option"><input type="checkbox" name="tags" value="{{ tag.id }}" {% if tag.id|string in filled.tags %}checked{% endif %}><span>{{ tag.tag }}</span></label>
               {% endfor %}
             {% endif %}
           </div>
         </fieldset>
         <div class="form-actions">
-          <button class="link-button" type="reset">Tyhjennä</button>
+          <a class="link-button" href="/">Tyhjennä</a>
           <button class="primary-button" type="submit">Hae näytöksiä
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
           </button>
