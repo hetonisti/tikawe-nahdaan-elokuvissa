@@ -21,7 +21,7 @@ def add_viewing(event_id, user_id):
         "SELECT id FROM Viewings WHERE event_id = ? AND user_id = ?",
         [event_id, user_id])
     if existing:
-        return  # already marked as seen
+        return None
     sql = "INSERT INTO Viewings (event_id, user_id) VALUES (?, ?)"
     return db.execute(sql, [event_id, user_id])
 

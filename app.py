@@ -53,9 +53,6 @@ from users import (
     search_user_and_password,
 )
 
-app = Flask(__name__)
-app.secret_key = config.SECRET_KEY
-
 from utils import (
     MAX_MESSAGE_LENGTH,
     MAX_PASSWORD_LENGTH,
@@ -64,6 +61,9 @@ from utils import (
     MIN_PASSWORD_LENGTH,
     USERNAME_CHARS_TEXT,
 )
+
+app = Flask(__name__)
+app.secret_key = config.SECRET_KEY
 
 # Requirement texts for the signup form tooltips, derived from the limits
 # in utils so they can't drift out of sync with the real validation.

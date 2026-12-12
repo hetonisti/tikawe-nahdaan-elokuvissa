@@ -57,7 +57,7 @@ def add_tagging(tag_id, event_id, user_id):
         "SELECT id FROM Taggings WHERE tag_id = ? AND event_id = ? AND user_id = ?",
         [tag_id, event_id, user_id])
     if existing:
-        return  # already tagged by this user
+        return None
     sql = "INSERT INTO Taggings (tag_id, event_id, user_id) VALUES (?, ?, ?)"
     return db.execute(sql, [tag_id, event_id, user_id])
 
