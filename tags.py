@@ -23,13 +23,14 @@ def get_or_create_tag(tag_name):
 
 
 def get_tags_for(event_ids):
-    """Return the given events' taggings joined with tag names."""
+    """Return the given events' taggings joined with tag names, alphabetically."""
     placeholders = sql_placeholder(event_ids)
     sql = (
         "SELECT t.event_id, t.tag_id, x.tag "
         "FROM Taggings t "
         "LEFT JOIN Tags x ON t.tag_id = x.id "
-        f"WHERE event_id IN ({placeholders})"
+        f"WHERE event_id IN ({placeholders}) "
+        "ORDER BY x.tag COLLATE NOCASE"
     )
     taggings = db.query(sql, event_ids)
     return taggings
