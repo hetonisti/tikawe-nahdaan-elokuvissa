@@ -20,6 +20,7 @@ def _enable_wal():
 
 
 def get_connection():
+    """Open a new SQLite connection with Row rows and a busy timeout."""
     if not _wal_enabled:
         _enable_wal()
     con = sqlite3.connect("database.db", timeout=10)
@@ -31,6 +32,7 @@ def get_connection():
 
 
 def execute(sql, params=[]):
+    """Run a write statement, commit, and record the insert id in flask.g."""
     con = get_connection()
     try:
         result = con.execute(sql, params)
@@ -43,10 +45,12 @@ def execute(sql, params=[]):
 
 
 def last_insert_id():
+    """Return the id of the row inserted most recently in this request."""
     return g.last_insert_id
 
 
 def query(sql, params=[]):
+    """Run a read statement and return all rows."""
     con = get_connection()
     try:
         return con.execute(sql, params).fetchall()

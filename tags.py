@@ -4,6 +4,7 @@ from utils import sql_placeholder
 
 
 def get_tags():
+    """Return all tags, alphabetically (case-insensitive)."""
     sql_tags = "SELECT id, tag FROM Tags ORDER BY tag COLLATE NOCASE"
     return db.query(sql_tags)
 
@@ -22,24 +23,27 @@ def get_or_create_tag(tag_name):
 
 
 def get_tag_names_for(tag_ids):
+    """Return id and name of each tag in tag_ids."""
     placeholders = sql_placeholder(tag_ids)
     sql = f"SELECT id, tag FROM Tags WHERE id IN ({placeholders})"
     return db.query(sql, tag_ids)
 
 
-def get_taggings():
-    sql = "SELECT id, tag_id, event_id, user_id FROM Taggings"
-    return db.query(sql)
-
-
 def get_tags_for(event_ids):
+    """Return the given events' taggings joined with tag names."""
     placeholders = sql_placeholder(event_ids)
-    sql = f"SELECT t.event_id, t.tag_id, x.tag FROM Taggings t LEFT JOIN Tags x ON t.tag_id=x.id WHERE event_id IN ({placeholders})"
+    sql = (
+        "SELECT t.event_id, t.tag_id, x.tag "
+        "FROM Taggings t "
+        "LEFT JOIN Tags x ON t.tag_id = x.id "
+        f"WHERE event_id IN ({placeholders})"
+    )
     taggings = db.query(sql, event_ids)
     return taggings
 
 
 def search_taggings(tag_ids):
+    """Return event ids tagged with any of the given tag ids."""
     tag_ids = [int(tag_id) for tag_id in tag_ids]
     placeholders = sql_placeholder(tag_ids)
     sql = f"SELECT event_id FROM Taggings WHERE tag_id IN ({placeholders})"
@@ -47,6 +51,7 @@ def search_taggings(tag_ids):
 
 
 def get_event_tags_with_counts(event_id, user_id):
+    """Return an event's tags with use counts and whether the session user has tagged it."""
     sql = """
         SELECT t.tag_id, x.tag,
                COUNT(DISTINCT t.user_id) AS uses,
@@ -61,6 +66,7 @@ def get_event_tags_with_counts(event_id, user_id):
 
 
 def add_tagging(tag_id, event_id, user_id):
+    """Tag an event by a user, ignoring duplicates."""
     existing = db.query(
         "SELECT id FROM Taggings WHERE tag_id = ? AND event_id = ? AND user_id = ?",
         [tag_id, event_id, user_id])
@@ -71,5 +77,6 @@ def add_tagging(tag_id, event_id, user_id):
 
 
 def remove_tagging(tag_id, event_id, user_id):
+    """Remove a user's tagging of an event."""
     sql = "DELETE FROM Taggings WHERE tag_id = ? AND event_id = ? AND user_id = ?"
     return db.execute(sql, [tag_id, event_id, user_id])

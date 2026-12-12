@@ -73,6 +73,7 @@ def showtime(i):
 
 
 def main():
+    """Create the database file, apply schema.sql, and fill it with test data."""
     database_file = sys.argv[1] if len(sys.argv) > 1 else "database.db"
     if os.path.exists(database_file):
         sys.exit(f"ERROR: {database_file} already exists.")

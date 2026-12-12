@@ -21,20 +21,24 @@ DEFAULT_SORT = "added_desc"
 
 
 def sort_order(sort):
+    """Return the whitelisted ORDER BY clause for a sort key."""
     return SORT_ORDERS.get(sort, SORT_ORDERS[DEFAULT_SORT])
 
 
 def get_event(event_id):
+    """Return one event by id."""
     sql = "SELECT id, movie, location, showtime FROM Events WHERE id = ?"
     return db.query(sql, [event_id])
 
 
 def get_events(sort=DEFAULT_SORT):
+    """Return all events, newest first."""
     sql = f"SELECT id, movie, location, showtime FROM Events ORDER BY {sort_order(sort)}"
     return db.query(sql)
 
 
 def get_events_seen_by(user_id, sort=DEFAULT_SORT, page=1, per_page=24):
+    """Return a user's events with paging: (rows, page, total_pages, total)."""
     where = "WHERE id IN (SELECT event_id FROM Viewings WHERE user_id = ?)"
     total = db.query(f"SELECT COUNT(*) FROM Events {where}", [user_id])[0][0]
     total_pages = max(1, -(-total // per_page))
@@ -96,11 +100,11 @@ def event_exists(movie, location, showtime, exclude_id=None):
     return bool(db.query(sql, params))
 
 
-def add_event(movie, location, showtime, users, new_tag, tags=None):
+def add_event(movie, location, showtime, users_raw, new_tag, tags_raw=None):
     """Create an event and its Viewings, Taggings and Can_modify_event rows
     in one transaction. Form-derived ids arrive as strings."""
-    users = [int(u) for u in users]
-    tags = [int(t) for t in tags] if tags else []
+    user_ids = [int(u) for u in users_raw]
+    tags = [int(t) for t in tags_raw] if tags_raw else []
     created_on = dt.datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
 
     with db.transaction() as con:
@@ -114,14 +118,14 @@ def add_event(movie, location, showtime, users, new_tag, tags=None):
                 "INSERT INTO Tags (tag) VALUES (?)", [new_tag]).lastrowid
             tags.append(new_tag_id)
 
-        for user_id in users:
+        for user_id in user_ids:
             con.execute("INSERT INTO Viewings (event_id, user_id) VALUES (?, ?)",
                         [event_id, user_id])
             con.execute("INSERT INTO Can_modify_event (event_id, user_id) VALUES (?, ?)",
                         [event_id, user_id])
         for tag_id in tags:
             con.execute("INSERT INTO Taggings (tag_id, event_id, user_id) VALUES (?, ?, ?)",
-                        [tag_id, event_id, users[0]])
+                        [tag_id, event_id, user_ids[0]])
 
     return event_id
 
@@ -132,6 +136,7 @@ def search(
     # Each id-based filter is kept separate so they AND together, and so
     # "filter active but matched nothing" stays distinguishable from
     # "filter not used" in search_conditions.
+    """Filter events by all criteria, page results, and load tags, viewings and latest messages."""
     user_event_ids = message_event_ids = tag_event_ids = None
 
     user_ids = []
@@ -196,6 +201,7 @@ def can_user_modify(event_id, user_id):
 
 
 def update_event(event_id, movie, location, showtime):
+    """Update an event's movie, location and showtime."""
     sql = "UPDATE Events SET movie = ?, location = ?, showtime = ? WHERE id = ?"
     return db.execute(sql, [movie, location, showtime, event_id])
 
