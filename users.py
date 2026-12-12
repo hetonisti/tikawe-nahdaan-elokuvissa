@@ -35,7 +35,7 @@ def get_other_users():
     sql_users = "SELECT id, username FROM Users ORDER BY username COLLATE NOCASE"
     users = db.query(sql_users)
     if session["user_id"]:
-        my_id_at = [u[0] for u in users].index(session["user_id"])
+        my_id_at = [u["id"] for u in users].index(session["user_id"])
         users.pop(my_id_at)
     return users
 

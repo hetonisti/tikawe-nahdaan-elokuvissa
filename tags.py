@@ -13,7 +13,7 @@ def get_or_create_tag(tag_name):
     """Return the id of an existing tag by name, or create it and return the new id."""
     existing = db.query("SELECT id FROM Tags WHERE tag = ?", [tag_name])
     if existing:
-        return existing[0][0]
+        return existing[0]["id"]
     con = db.get_connection()
     tag_id = con.execute("INSERT INTO Tags (tag) VALUES (?)", [
                          tag_name]).lastrowid

@@ -282,11 +282,11 @@ def profile(user_id):
     users = get_usernames_for([user_id])
     if not users:
         abort(404)
-    username = users[0][1]
+    username = users[0]["username"]
     sort = pick_sort()
     result_events, page, total_pages, total_events = get_events_seen_by(
         user_id, sort, page=pick_page())
-    event_ids = [event[0] for event in result_events]
+    event_ids = [event["id"] for event in result_events]
     event_tag_tagname = get_tags_for(event_ids) if event_ids else []
     viewings = get_viewings_for(event_ids) if event_ids else []
     user_messages = get_messages_by_user(user_id)
@@ -322,11 +322,12 @@ def show_event(event_id):
     event = get_event(event_id)
     if not event:
         abort(404)
-    movie, location, showtime = event[0][1], event[0][2], event[0][3]
+    row = event[0]
+    movie, location, showtime = row["movie"], row["location"], row["showtime"]
     event_tags = get_event_tags_with_counts(event_id, session.get("user_id"))
     comments = get_messages_for_event(event_id)
     viewings = get_viewings_for([event_id])
-    my_viewing = any(s[1] == session.get("user_id") for s in viewings)
+    my_viewing = any(s["user_id"] == session.get("user_id") for s in viewings)
     all_tags = get_tags()
     can_edit = "user_id" in session and can_user_modify(
         event_id, session["user_id"])
@@ -339,8 +340,8 @@ def show_event(event_id):
 def _split_users_by_viewing(users, viewing_ids):
     """All users split into those with a viewing and those without."""
     ids = set(viewing_ids)
-    viewing_users = [u for u in users if u[0] in ids]
-    users_without_viewing = [u for u in users if u[0] not in ids]
+    viewing_users = [u for u in users if u["id"] in ids]
+    users_without_viewing = [u for u in users if u["id"] not in ids]
     return viewing_users, users_without_viewing
 
 
@@ -360,9 +361,9 @@ def edit_event_form(event_id):
         get_all_users(), get_viewing_user_ids(event_id))
     return render_template("edit.html",
                            event_id=event_id,
-                           movie=event[0][1],
-                           location=event[0][2],
-                           showtime=event[0][3],
+                           movie=event[0]["movie"],
+                           location=event[0]["location"],
+                           showtime=event[0]["showtime"],
                            viewing_users=viewing_users,
                            users_without_viewing=users_without_viewing,
                            errors=[])
@@ -451,7 +452,7 @@ def delete_event_route(event_id):
     if not can_user_modify(event_id, session["user_id"]):
         flash("Muokkausaika on päättynyt tai sinulla ei ole siihen oikeutta.")
         return redirect(f"/event/{event_id}")
-    movie_name = event[0][1]
+    movie_name = event[0]["movie"]
     delete_event_in_db(event_id)
     flash(f"Poistit tapahtuman {movie_name}")
     return redirect("/")

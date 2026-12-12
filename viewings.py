@@ -42,4 +42,4 @@ def remove_viewing(event_id, user_id):
 def get_viewing_user_ids(event_id):
     """Return ids of users who viewed the event."""
     sql = "SELECT user_id FROM Viewings WHERE event_id = ?"
-    return [r[0] for r in db.query(sql, [event_id])]
+    return [r["user_id"] for r in db.query(sql, [event_id])]

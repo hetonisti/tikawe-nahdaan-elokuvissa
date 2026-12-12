@@ -72,7 +72,7 @@
           <div class="pill-options">
             {% if tags %}
               {% for tag in tags %}
-              <label class="pill-option"><input type="checkbox" name="tags" value="{{ tag[0] }}"><span>{{ tag[1] }}</span></label>
+              <label class="pill-option"><input type="checkbox" name="tags" value="{{ tag.id }}"><span>{{ tag.tag }}</span></label>
               {% endfor %}
             {% endif %}
           </div>
@@ -113,28 +113,28 @@
           </div>
         </dl>
 
-        {% set event_tags = event_tag_tagname | selectattr('0', 'equalto', event_id) | list %}
+        {% set event_tags = event_tag_tagname | selectattr('event_id', 'equalto', event_id) | list %}
         {% if event_tags %}
           <ul class="event-tags" aria-label="Aihetunnisteet">
             {% for t in event_tags %}
-              <li>{{ t[2] }}</li>
+              <li>{{ t.tag }}</li>
             {% endfor %}
           </ul>
         {% endif %}
 
         <p class="event-attendees">
           <strong>Paikalla:</strong>
-          {% for v in viewings if v[0] == event_id %}
-            {{ v[2] }}{% if not loop.last %}, {% endif %}
+          {% for v in viewings if v.event_id == event_id %}
+            {{ v.username }}{% if not loop.last %}, {% endif %}
           {% else %}
             Ei merkittyjä osallistujia
           {% endfor %}
         </p>
 
-        {% for m in latest_messages if m[1] == event_id %}
+        {% for m in latest_messages if m.event_id == event_id %}
           <figure class="event-comment">
-            <blockquote><p>“{{ m[5] }}”</p></blockquote>
-            <figcaption>— {{ m[3] }}</figcaption>
+            <blockquote><p>“{{ m.message }}”</p></blockquote>
+            <figcaption>— {{ m.username }}</figcaption>
           </figure>
         {% endfor %}
       </div>

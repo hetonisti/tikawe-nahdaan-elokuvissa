@@ -26,7 +26,7 @@
     <p class="event-attendees">
       <strong>Paikalla:</strong>
       {% for v in viewings %}
-        {{ v[2] }}{% if not loop.last %}, {% endif %}
+        {{ v.username }}{% if not loop.last %}, {% endif %}
       {% else %}
         Ei merkittyjä osallistujia
       {% endfor %}
@@ -80,7 +80,7 @@
         <legend>Lisää tagi</legend>
         <div class="pill-options">
           {% for tag in all_tags %}
-          <label class="pill-option"><input type="radio" name="tag_id" value="{{ tag[0] }}" required><span>{{ tag[1] }}</span></label>
+          <label class="pill-option"><input type="radio" name="tag_id" value="{{ tag.id }}" required><span>{{ tag.tag }}</span></label>
           {% endfor %}
         </div>
       </fieldset>
@@ -113,12 +113,12 @@
     <div class="comment-list">
       {% for m in comments %}
       <figure class="event-comment">
-        <blockquote><p>“{{ m[5] }}”</p></blockquote>
-        <figcaption>— {{ m[3] }} · {{ m[4] }}</figcaption>
-        {% if session.user_id == m[2] %}
+        <blockquote><p>“{{ m.message }}”</p></blockquote>
+        <figcaption>— {{ m.username }} · {{ m.created_on }}</figcaption>
+        {% if session.user_id == m.user_id %}
         <div class="comment-actions">
-          <a href="/event/{{ event_id }}/message/{{ m[0] }}/edit">Muokkaa</a>
-          <form method="post" action="/event/{{ event_id }}/message/{{ m[0] }}/delete">
+          <a href="/event/{{ event_id }}/message/{{ m.id }}/edit">Muokkaa</a>
+          <form method="post" action="/event/{{ event_id }}/message/{{ m.id }}/delete">
             <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
             <button class="link-button" type="submit">Poista</button>
           </form>

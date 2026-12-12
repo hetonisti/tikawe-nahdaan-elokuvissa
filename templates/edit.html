@@ -38,7 +38,7 @@
         <legend>Paikalla olleet — poista valinta poistaaksesi käyttäjän näytöksestä</legend>
         <div class="pill-options">
           {% for user in viewing_users %}
-          <label class="pill-option"><input type="checkbox" name="viewings" value="{{ user[0] }}" checked><span>{{ user[1] }}</span></label>
+          <label class="pill-option"><input type="checkbox" name="viewings" value="{{ user.id }}" checked><span>{{ user.username }}</span></label>
           {% endfor %}
         </div>
       </fieldset>
@@ -54,7 +54,7 @@
       <select id="add-user" name="user_id" required>
         <option value="" disabled selected>Valitse käyttäjä</option>
         {% for user in users_without_viewing %}
-        <option value="{{ user[0] }}">{{ user[1] }}</option>
+        <option value="{{ user.id }}">{{ user.username }}</option>
         {% endfor %}
       </select>
       <button class="primary-button" type="submit">Lisää</button>

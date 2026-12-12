@@ -35,7 +35,7 @@
             <legend>Käyttäjät — valitse yksi tai useampi</legend>
             <div class="pill-options">
               {% for user in users %}
-              <label class="pill-option"><input type="checkbox" name="users" value="{{user[0]}}" {% if user[0]|string in filled.users %}checked{% endif %}><span>{{user[1]}}</span></label>
+              <label class="pill-option"><input type="checkbox" name="users" value="{{user.id}}" {% if user.id|string in filled.users %}checked{% endif %}><span>{{user.username}}</span></label>
               {% endfor %}
             </div>
         </fieldset>
@@ -46,7 +46,7 @@
             <div class="pill-options">
             {% if tags %}
               {% for tag in tags %}
-              <label class="pill-option"><input type="checkbox" name="tags" value="{{ tag[0] }}" {% if tag[0]|string in filled.tags %}checked{% endif %}><span>{{ tag[1] }}</span></label>
+              <label class="pill-option"><input type="checkbox" name="tags" value="{{ tag.id }}" {% if tag.id|string in filled.tags %}checked{% endif %}><span>{{ tag.tag }}</span></label>
               {% endfor %}
             {% endif %}
               <label><input type="text" name="new-tag" placeholder="Uusi tagi" value="{{ filled['new-tag'] }}"></label>

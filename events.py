@@ -141,28 +141,31 @@ def search(
 
     user_ids = []
     if user:
-        user_ids += [r[0] for r in users.search_user_by_name_fragment(user)]
+        user_ids += [r["id"] for r in users.search_user_by_name_fragment(user)]
     if user_id:
         user_ids.append(user_id)
     if user_ids:
-        user_event_ids = [r[0]
+        user_event_ids = [r["event_id"]
                           for r in viewings_table.search_viewings(user_ids)]
     elif user:
         # A user fragment that matches no one must yield zero results.
         user_event_ids = []
 
     if message:
-        message_event_ids = [r[0] for r in messages.search_messages(message)]
+        message_event_ids = [r["event_id"]
+                             for r in messages.search_messages(message)]
 
     if tags:
-        tag_event_ids = [r[0] for r in tags_table.search_taggings(tags)]
+        tag_event_ids = [r["event_id"]
+                         for r in tags_table.search_taggings(tags)]
 
     conditions, params = search_conditions(movie, location, showtime_from, showtime_to,
                                            user_event_ids, message_event_ids, tag_event_ids)
     where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
     order = sort_order(sort)
 
-    total = db.query(f"SELECT COUNT(*) FROM Events{where}", params)[0][0]
+    total = db.query(
+        f"SELECT COUNT(*) AS total FROM Events{where}", params)[0]["total"]
     total_pages = max(1, -(-total // per_page))
     page = max(1, min(page, total_pages))
     offset = (page - 1) * per_page
@@ -172,7 +175,7 @@ def search(
         f"ORDER BY {order} LIMIT ? OFFSET ?",
         params + [per_page, offset])
 
-    result_event_ids = [i[0] for i in result_events]
+    result_event_ids = [i["id"] for i in result_events]
 
     latest_messages = messages.get_latest_messages_for(
         result_event_ids)  # event_id, message, user_id
