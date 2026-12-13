@@ -1,7 +1,7 @@
 # Nähdään elokuvissa -sivusto
 
 
-**Kurssin tietokannat ja web-ohjelmointi kurssityö**
+## Kurssin tietokannat ja web-ohjelmointi kurssityö
 
 Sovelluksessa käyttäjät pystyvät merkitsemään, milloin ja missä ovat katsoneet elokuvia muiden käyttäjien kanssa. Näytökseen kirjataan aika ja paikka (esim. "Tennispalatsi 3"). Näytökseen merkitään myös keiden käyttäjien kanssa elokuva on nähty. Tämä on pakollinen tieto, eli palveluun kirjataan vain yhdessä muiden käyttäjien kanssa katsottuja elokuvia. Duplikaattitapahtumaa ei voi lisätä, eli tapahtuman täytyy erota muista ainakin elokuvan, ajan, tai paikan suhteen.
 
@@ -16,13 +16,16 @@ Koska näytökset ovat kaikkien yhteisiä, niin niitä ei voi poistaa tai muokat
 Näytöksiä voi selata ja hakea sijainnin, osallistujien, elokuvan, tägien, ja/tai kommenttien sisällön perusteella.
 
 Käyttäjäsivulla näkee käyttäjästä tilastoja, näytökset, joihin on osallistunut, ja omat kommentit.
-<br><br>
 
-**Kielet**
+## Kielet
 
 Sovelluksen käyttöliittymän ja README.md-tiedoston kieli on suomi. Sovelluksen teknisen toteutuksen (koodi, tietokanta, commit-viestit) kieli on englanti.
 
-**Tehokkuus**
+## Pylint
+
+Lähdekoodi on tarkastettu Pylintillä, ja raportti varoituksista löytyy pylint-report.py:stä.
+
+## Tehokkuus
 
 schema.sql:ään on toteutettu viisi GET-operaatioihin liittyvää indeksiä ja kaksi näytösten muuttamislogiikkaa sujuvoittavaa indeksiä.
 GET-operaatioihin liittyvät indeksit ovat
@@ -65,7 +68,7 @@ Nyt indeksejä on aika monta, mutta käytetyillä määrillä tietokanta ei ole 
 seed.py:n luoma tietokanta on nyt 180 Mt vs. 125 Mt ilman indeksejä.
 
 
-**Ohjeet sovelluksen kokeiluun omalla koneella:**
+## Ohjeet sovelluksen kokeiluun omalla koneella:
 
 
 Sovellus käyttää tietokantana SQLite3:ea. Sen tulee olla asennettuna, tällä tai vastaavalla komennolla:
