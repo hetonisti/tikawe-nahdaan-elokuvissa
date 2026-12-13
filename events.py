@@ -80,8 +80,11 @@ def search_conditions(criteria):
     if tags:
         tags = [int(tag_id) for tag_id in tags]
         placeholders = sql_placeholder(tags)
-        conditions.append("id IN (SELECT event_id FROM Taggings "
-                          f"WHERE tag_id IN ({placeholders}))")
+        conditions.append(
+            "id IN (SELECT event_id FROM Taggings "
+            f"WHERE tag_id IN ({placeholders}) "
+            "GROUP BY event_id "
+            f"HAVING COUNT(DISTINCT tag_id) = {len(tags)})")
         params.extend(tags)
 
     if movie:
