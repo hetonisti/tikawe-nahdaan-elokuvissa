@@ -78,8 +78,8 @@ EXPIRE_TRIGGERS = (
     CREATE TRIGGER Events_expire_after_insert AFTER INSERT ON Events
     BEGIN
         UPDATE Events
-        SET can_modify = 0
-        WHERE can_modify = 1
+        SET can_be_modified = 0
+        WHERE can_be_modified = 1
           AND created_on <= strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime', '-5 minutes');
         DELETE FROM Can_modify_event
         WHERE event_id IN (
@@ -92,8 +92,8 @@ EXPIRE_TRIGGERS = (
     CREATE TRIGGER Events_expire_after_update AFTER UPDATE ON Events
     BEGIN
         UPDATE Events
-        SET can_modify = 0
-        WHERE can_modify = 1
+        SET can_be_modified = 0
+        WHERE can_be_modified = 1
           AND created_on <= strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime', '-5 minutes');
         DELETE FROM Can_modify_event
         WHERE event_id IN (
@@ -197,7 +197,7 @@ def main():
     viewers_by_event = viewers_per_event()
 
     timed_load(con, "events",
-               "INSERT INTO Events (id, movie, location, showtime, created_on, can_modify) "
+               "INSERT INTO Events (id, movie, location, showtime, created_on, can_be_modified) "
                "VALUES (?, ?, ?, ?, ?, 0)", gen_events())
     timed_load(con, "viewings",
                "INSERT INTO Viewings (event_id, user_id) VALUES (?, ?)",

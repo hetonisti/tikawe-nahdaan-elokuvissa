@@ -182,13 +182,13 @@ def search(criteria, sort=DEFAULT_SORT, page=1, per_page=24):
 
 
 def can_user_modify(event_id, user_id):
-    """True if user_id has modify rights for the event, can_modify is still 1,
+    """True if user_id has modify rights for the event, can_be_modified is still 1,
     and less than five minutes has passed since created_on."""
     rows = db.query(
-        "SELECT e.can_modify, e.created_on FROM Events e "
+        "SELECT e.can_be_modified, e.created_on FROM Events e "
         "JOIN Can_modify_event c ON c.event_id = e.id "
         "WHERE e.id = ? AND c.user_id = ?", [event_id, user_id])
-    if not rows or rows[0]["can_modify"] != 1:
+    if not rows or rows[0]["can_be_modified"] != 1:
         return False
     try:
         created = dt.datetime.strptime(

@@ -10,7 +10,7 @@ CREATE TABLE Events (
     location TEXT NOT NULL,
     showtime DATETIME NOT NULL,
     created_on DATETIME NOT NULL,
-    can_modify INTEGER NOT NULL DEFAULT 1,
+    can_be_modified INTEGER NOT NULL DEFAULT 1,
 
     UNIQUE (movie, location, showtime)
 );
@@ -20,8 +20,8 @@ CREATE TABLE Events (
 CREATE TRIGGER Events_expire_after_insert AFTER INSERT ON Events
 BEGIN
     UPDATE Events
-    SET can_modify = 0
-    WHERE can_modify = 1
+    SET can_be_modified = 0
+    WHERE can_be_modified = 1
       AND created_on <= strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime', '-5 minutes');
     DELETE FROM Can_modify_event
     WHERE event_id IN (
@@ -33,8 +33,8 @@ END;
 CREATE TRIGGER Events_expire_after_update AFTER UPDATE ON Events
 BEGIN
     UPDATE Events
-    SET can_modify = 0
-    WHERE can_modify = 1
+    SET can_be_modified = 0
+    WHERE can_be_modified = 1
       AND created_on <= strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime', '-5 minutes');
     DELETE FROM Can_modify_event
     WHERE event_id IN (
@@ -56,6 +56,20 @@ CREATE TABLE Viewings (
 
     UNIQUE (event_id, user_id)
 );
+
+-- When an event's last attendee leaves, the event and everything
+-- referencing it are removed with them. foreign_keys must be ON for
+-- the Events delete not to be blocked by remaining reference rows.
+CREATE TRIGGER Viewings_last_removed_after_delete AFTER DELETE ON Viewings
+WHEN NOT EXISTS (
+    SELECT 1 FROM Viewings WHERE event_id = OLD.event_id
+)
+BEGIN
+    DELETE FROM Taggings WHERE event_id = OLD.event_id;
+    DELETE FROM Messages WHERE event_id = OLD.event_id;
+    DELETE FROM Can_modify_event WHERE event_id = OLD.event_id;
+    DELETE FROM Events WHERE id = OLD.event_id;
+END;
 
 Create TABLE Tags (
     id INTEGER PRIMARY KEY,
@@ -84,9 +98,10 @@ CREATE INDEX IF NOT EXISTS idx_events_showtime ON Events (showtime);
 CREATE INDEX IF NOT EXISTS idx_messages_event ON Messages (event_id);
 CREATE INDEX IF NOT EXISTS idx_taggings_event ON Taggings (event_id);
 CREATE INDEX IF NOT EXISTS idx_taggings_tag ON Taggings (tag_id);
+CREATE INDEX IF NOT EXISTS idx_viewings_event ON Viewings (event_id);
 
 -- Makes the expiry triggers' UPDATE scan only pending (unexpired) events
 -- instead of the whole table, and keeps joins from Can_modify_event indexed.
 CREATE INDEX IF NOT EXISTS idx_events_pending_expiry
-    ON Events (created_on) WHERE can_modify = 1;
+    ON Events (created_on) WHERE can_be_modified = 1;
 CREATE INDEX IF NOT EXISTS idx_can_modify_event ON Can_modify_event (event_id);
