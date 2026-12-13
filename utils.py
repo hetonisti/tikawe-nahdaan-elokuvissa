@@ -51,7 +51,7 @@ def validate_username(username: str) -> dict:
     if result["valid"] and not all(
             ch.isalnum() or ch in USERNAME_EXTRA_CHARS for ch in username):
         result["valid"] = False
-        result["errors"] = f"kelpaavat vain {USERNAME_CHARS_TEXT}"
+        result["errors"] = f"sallitaan vain {USERNAME_CHARS_TEXT}"
     return result
 
 

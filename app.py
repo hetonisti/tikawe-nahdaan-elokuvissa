@@ -290,10 +290,7 @@ def create_user():
     username_validation = utils.validate_username(username)
     if not username_validation["valid"]:
         errors = username_validation["errors"]
-        if "kelpaavat vain" in errors:
-            flash(f"Virhe: Tunnuksessa {errors}", "error")
-        else:
-            flash(f"Virhe: Tunnus ei kelpaa: {errors}", "error")
+        flash(f"Virhe: Tunnus ei kelpaa: {errors}", "error")
         filled = {"username": username}
         return render_template("signup.html", filled=filled)
     password_validation = utils.validate_string(
