@@ -41,7 +41,7 @@ Tietokannassa oli 100 000 näytöstä, joissa on 10 viestiä, 10 tagia, ja 3-5 k
 |-----------------------------|------------------------|--------------------------|-------------|
 | Ilman indeksejä             | 0,3 s                  | 0,3-0,5 s                | 0,4–0,5 s   |
 | Vain Events-taulun indeksit | 0,3 s                  | 0,3 s                    | 0,3–0,4 s   |
-| Kaikki indeksit             | enintään 0,04 s        | 0,04 s                   | 0,08–0,21 s |
+| Kaikki indeksit             | 0,04 s                 | 0,04 s                   | 0,08–0,21 s |
 
 Mittaukset tehtiin ensimmäisestä ja toisesta sivusta, sekä joistakin myöhemmistä sivuista kuten 2009.
 Myöhemmin tulevat sivut olivat järestään hieman hitaampia kuin ensimmäinen sivu.
