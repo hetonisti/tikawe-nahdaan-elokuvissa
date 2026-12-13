@@ -59,7 +59,7 @@
             <p class="event-attendees">
               <strong>Paikalla:</strong>
               {% for v in viewings if v.event_id == event_id %}
-                {{ v.username }}{% if not loop.last %}, {% endif %}
+                <a href="/profile/{{ v.user_id }}">{{ v.username }}</a>{% if not loop.last %}, {% endif %}
               {% else %}
                 Ei merkittyjä osallistujia
               {% endfor %}
@@ -81,7 +81,13 @@
       {% for m in user_messages %}
         <figure class="event-message">
           <blockquote><p>{{ m.message | show_lines }}</p></blockquote>
-          <figcaption>— {{ m.username }} · {{ m.created_on | show_datetime }} · <a href="/event/{{ m.event_id }}">{{ m.movie }}</a></figcaption>
+          <figcaption class="message-caption">
+            <span>—</span>
+            <span>
+              <a href="/profile/{{ m.user_id }}">{{ m.username }}</a> · {{ m.created_on | show_datetime }}<br />
+              <a href="/event/{{ m.event_id }}">{{ m.movie }}</a>
+            </span>
+          </figcaption>
           {% if session.user_id == m.user_id %}
           <div class="message-actions">
             <a href="/event/{{ m.event_id }}/message/{{ m.id }}/edit?next=profile">Muokkaa</a>

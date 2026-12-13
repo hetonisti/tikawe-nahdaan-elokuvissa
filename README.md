@@ -59,6 +59,7 @@ CREATE INDEX IF NOT EXISTS idx_can_modify_event ON Can_modify_event (event_id);
 Näitä ei testattu erikseen, mutta ne luotiin sen takia, että tietokanta meni INSERTissä ihan solmuun uuden seed-määrän kanssa.
 Myös seed.py korjattiin asettamaan esimerkkinäytösten can_be_modified nollaksi.
 Kaksi uutta indeksiä jouduttavat muutosoikeuksien päivittämistä.
+Muutosoikeuksien päivittäminen on kuitenkin edelleen raskas operaatio, ja vielä suuremmilla tietokannoilla logiikkaa täytynee muuttaa.
 
 Nyt indeksejä on aika monta, mutta käytetyillä määrillä tietokanta ei ole paisunut mahdottomasti.
 seed.py:n luoma tietokanta on nyt 180 Mt vs. 125 Mt ilman indeksejä.
