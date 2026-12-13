@@ -5,7 +5,10 @@
 {% block content %}
 
 <main id="main" class="container">
-  <section class="panel page-panel" id="haku" aria-labelledby="search-title">
+  <section class="panel page-panel" aria-labelledby="create-title">
+    <div class="section-heading">
+      <h2 id="create-title">Lisää näytös</h2>
+    </div>
       {% if errors %}
       <div class="form-errors">
         <strong>Korjaa seuraavat:</strong>
@@ -14,7 +17,7 @@
         </ul>
       </div>
       {% endif %}
-      <form action="/events/create" method="post" aria-labelledby="search-title" aria-describedby="search-help">
+      <form action="/events/create" method="post" aria-labelledby="create-title">
         <div class="form-grid">
           <div class="field field-movie">
             <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
@@ -31,7 +34,7 @@
           </div>
         </div>
         <div class="form-footer">
-        <fieldset class="tags">
+        <fieldset class="pill-group">
             <legend>Käyttäjät — valitse yksi tai useampi</legend>
             <div class="pill-options">
               {% for user in users %}
@@ -41,7 +44,7 @@
         </fieldset>
         </div>
         <div class="form-footer">
-          <fieldset class="tags">
+          <fieldset class="pill-group">
             <legend>Tagit</legend>
             <div class="pill-options">
             {% if tags %}
@@ -49,7 +52,8 @@
               <label class="pill-option"><input type="checkbox" name="tags" value="{{ tag.id }}" {% if tag.id|string in filled.tags %}checked{% endif %}><span>{{ tag.tag }}</span></label>
               {% endfor %}
             {% endif %}
-              <label><input type="text" name="new-tag" placeholder="Uusi tagi" value="{{ filled['new-tag'] }}"></label>
+              <label class="sr-only" for="new-tag">Uusi tagi</label>
+              <input id="new-tag" type="text" name="new-tag" placeholder="Uusi tagi" value="{{ filled['new-tag'] }}">
             </div>
           </fieldset>
           <div class="form-actions">

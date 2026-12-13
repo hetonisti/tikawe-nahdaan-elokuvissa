@@ -39,6 +39,8 @@ h1 em { font-style: normal; color: #a55425; }
 .footer-inner p { margin: 0; }
 .skip-link { position: absolute; left: 20px; top: -100px; z-index: 10; padding: 12px 20px; background: var(--surface); }
 .skip-link:focus { top: 16px; }
+/* Hidden from sighted users, shown by screen readers and text browsers. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ======================== Header & nav ============================ */
 
@@ -115,7 +117,7 @@ h1 em { font-style: normal; color: #a55425; }
 
 .form-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr; gap: 18px; }
 .field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
-.field label, .tags legend { font-size: 12px; font-weight: 700; }
+.field label, .pill-group legend { font-size: 12px; font-weight: 700; }
 
 /* Info circle with hover/focus tooltip (no JS) */
 .label-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -139,8 +141,8 @@ input:not([type='checkbox']):focus, select:focus, textarea:focus { background: w
 .danger-button:hover { background: var(--danger-dark); transform: translateY(-1px); }
 
 /* Selectable pills (tags, users, viewings) */
-.tags { margin: 0; padding: 0; border: 0; }
-.tags legend { margin-bottom: 10px; }
+.pill-group { margin: 0; padding: 0; border: 0; }
+.pill-group legend { margin-bottom: 10px; }
 .pill-options { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .pill-option { position: relative; cursor: pointer; }
 .pill-option input { position: absolute; top: 50%; left: 12px; width: 16px; height: 16px; margin: 0; transform: translateY(-50%); accent-color: var(--green); }

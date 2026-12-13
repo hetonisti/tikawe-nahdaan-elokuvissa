@@ -76,7 +76,7 @@
     {% if session.user_id %}
     <form method="post" action="/event/{{ event_id }}/tag" class="tag-add-form">
       <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
-      <fieldset class="tags">
+      <fieldset class="pill-group">
         <legend>Lisää tagi</legend>
         <div class="pill-options">
           {% for tag in all_tags %}
@@ -90,7 +90,7 @@
     </form>
     <form method="post" action="/event/{{ event_id }}/tag" class="tag-add-form">
       <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
-      <fieldset class="tags">
+      <fieldset class="pill-group">
         <legend>Tai luo uusi tagi</legend>
         <div class="pill-options">
           <label><input type="text" name="new-tag" placeholder="Uusi tagi" aria-label="Luo uusi tagi" required></label>
