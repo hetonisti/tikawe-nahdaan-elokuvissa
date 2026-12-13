@@ -89,7 +89,6 @@ def login_required(f):
         """Preserve the wrapped view's metadata; check login before calling it."""
         if "user_id" not in session:
             flash("Ole hyvä, ja kirjaudu sisään.")
-            # Remember where the user was headed so login can send them back.
             session["next"] = request.full_path.rstrip("?")
             return redirect("/login")
         return f(*args, **kwargs)
@@ -228,7 +227,6 @@ def search():
     result_events, latest_messages, event_tag_tagname, viewings, page, total_pages = search_in_db(
         criteria, sort=sort, page=pick_page())
     tags = get_tags()
-    # Refill the search form with the arguments that were used.
     return render_template("index.html",
                            tags=tags, result_events=result_events, latest_messages=latest_messages,
                            event_tag_tagname=event_tag_tagname, viewings=viewings, sort=sort,
@@ -240,7 +238,8 @@ def search():
 def login():
     """Log in, or show the login form on GET."""
     if request.method == "GET":
-        return render_template("login.html", filled={})
+        return render_template(
+            "login.html", filled={"username": request.args.get("username", "")})
 
     username = request.form["username"]
     password = request.form["password"]
@@ -256,7 +255,6 @@ def login():
         session["user_id"] = user["id"]
         session["csrf_token"] = secrets.token_hex(16)
         flash("Kirjauduit sisään")
-        # Return the user to the page that required login, when safe.
         next_url = session.pop("next", None)
         if next_url and next_url.startswith("/"):
             return redirect(next_url)
@@ -318,7 +316,7 @@ def create_user():
         return render_template("signup.html", filled=filled)
 
     flash("Tunnus luotu. Voit kirjautua sisään.")
-    return redirect("/login")
+    return redirect("/login?" + urlencode({"username": username}))
 
 
 @app.route("/profile/<int:user_id>", methods=["GET"])

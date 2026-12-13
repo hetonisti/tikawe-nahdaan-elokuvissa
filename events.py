@@ -172,10 +172,8 @@ def search(criteria, sort=DEFAULT_SORT, page=1, per_page=24):
 
     result_event_ids = [i["id"] for i in result_events]
 
-    latest_messages = messages.get_latest_messages_for(
-        result_event_ids)  # event_id, message, user_id
-    event_tag_tagname = tags_table.get_tags_for(
-        result_event_ids)  # event_id, tag_id, tag
+    latest_messages = messages.get_latest_messages_for(result_event_ids)
+    event_tag_tagname = tags_table.get_tags_for(result_event_ids)
     viewings = viewings_table.get_viewings_for(result_event_ids)
 
     return result_events, latest_messages, event_tag_tagname, viewings, page, total_pages
