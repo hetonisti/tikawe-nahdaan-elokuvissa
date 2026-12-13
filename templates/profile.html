@@ -90,7 +90,10 @@
           </figcaption>
           {% if session.user_id == m.user_id %}
           <div class="message-actions">
-            <a href="/event/{{ m.event_id }}/message/{{ m.id }}/edit?next=profile">Muokkaa</a>
+            <form method="get" action="/event/{{ m.event_id }}/message/{{ m.id }}/edit">
+              <input type="hidden" name="next" value="profile">
+              <button class="link-button" type="submit">Muokkaa</button>
+            </form>
             <form method="post" action="/event/{{ m.event_id }}/message/{{ m.id }}/delete?next=profile">
               <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
               <button class="link-button" type="submit">Poista</button>

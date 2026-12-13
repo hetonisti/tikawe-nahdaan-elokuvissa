@@ -91,17 +91,15 @@ Seuraavalla komennolla poistutaan virtuaaliympäristöstä:
 deactivate
 ```
 
-Kun SQLite3 on asennettuna, ja virtuaaliympäristö päällä, voit luoda esimerkkidatalla populoidun tietokannan komennolla (jos haluat tyhjän tietokannan käytä komentoa "sqlite3 database.db < schema.sql"):
-```
-python3 seed.py
-```
-
-
 Sovellus käyttää Flaskia, joka asennetaan virtuaaliympäristössä seuraavasti:
 ```
 pip install flask
 ```
 
+Kun SQLite3 ja Flask on asennettuna, ja virtuaaliympäristö päällä, voit luoda esimerkkidatalla populoidun tietokannan komennolla (jos haluat tyhjän tietokannan käytä komentoa "sqlite3 database.db < schema.sql"):
+```
+python3 seed.py
+```
 
 Sovellus käynnistetään komennolla
 ```
