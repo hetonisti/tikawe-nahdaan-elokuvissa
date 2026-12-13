@@ -73,17 +73,17 @@
     {% include "_paging.html" %}
   </section>
 
-  <section class="panel page-panel" aria-labelledby="comments-title">
+  <section class="panel page-panel" aria-labelledby="messages-title">
     <div class="section-heading section-heading--page">
-      <div><h2 id="comments-title">Viestit</h2></div>
+      <div><h2 id="messages-title">Viestit</h2></div>
     </div>
     <div class="event-grid">
       {% for m in user_messages %}
-        <figure class="event-comment">
+        <figure class="event-message">
           <blockquote><p>{{ m.message | show_lines }}</p></blockquote>
           <figcaption>— {{ m.username }} · {{ m.created_on | show_datetime }} · <a href="/event/{{ m.event_id }}">{{ m.movie }}</a></figcaption>
           {% if session.user_id == m.user_id %}
-          <div class="comment-actions">
+          <div class="message-actions">
             <a href="/event/{{ m.event_id }}/message/{{ m.id }}/edit?next=profile">Muokkaa</a>
             <form method="post" action="/event/{{ m.event_id }}/message/{{ m.id }}/delete?next=profile">
               <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">

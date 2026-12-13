@@ -178,14 +178,14 @@ blockquote p { margin: 0; }
 
 /* =========================== Event page =========================== */
 
-.tag-list, .comment-list { max-width: 720px; }
-.comment-list { display: grid; gap: 12px; }
-.event-comment { margin: 0; padding: 12px 14px; border-inline-start: 3px solid var(--accent); border-radius: 0 12px 12px 0; background: var(--paper); }
-.event-comment blockquote { margin: 0; padding: 0; border: 0; color: var(--ink); font-size: 14px; }
-.event-comment figcaption { margin-top: 5px; color: var(--muted); font-size: 12px; font-weight: 700; }
-.comment-actions { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
-.comment-actions a { color: var(--muted); font-size: 12px; font-weight: 700; text-decoration: underline; }
-.comment-actions .link-button { padding: 0; font-size: 12px; font-weight: 700; }
+.tag-list, .message-list { max-width: 720px; }
+.message-list { display: grid; gap: 12px; }
+.event-message { margin: 0; padding: 12px 14px; border-inline-start: 3px solid var(--accent); border-radius: 0 12px 12px 0; background: var(--paper); }
+.event-message blockquote { margin: 0; padding: 0; border: 0; color: var(--ink); font-size: 14px; }
+.event-message figcaption { margin-top: 5px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.message-actions { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.message-actions a { color: var(--muted); font-size: 12px; font-weight: 700; text-decoration: underline; }
+.message-actions .link-button { padding: 0; font-size: 12px; font-weight: 700; }
 .event-empty { margin: 0; padding: 24px; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--muted); text-align: center; }
 
 .event-tag-row { display: inline-flex; align-items: center; gap: 6px; }
@@ -193,7 +193,7 @@ blockquote p { margin: 0; }
 .tag-remove-form { display: inline-flex; }
 .tag-remove-button { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; line-height: 1; cursor: pointer; }
 .tag-remove-button:hover { color: #a55425; }
-.tag-add-form, .comment-form { margin-top: 24px; }
+.tag-add-form, .message-form { margin-top: 24px; }
 .viewing-actions { margin-top: 12px; display: flex; align-items: center; }
 
 /* =========================== Edit page ============================ */
@@ -208,7 +208,7 @@ blockquote p { margin: 0; }
 /* ========================= Media queries ========================== */
 
 @media (min-width: 950px) {
-  .comment-field { grid-column: span 3; }
+  .message-field { grid-column: span 3; }
 }
 
 @media (max-width: 1000px) {
@@ -221,7 +221,7 @@ blockquote p { margin: 0; }
 
 @media (max-width: 949px) {
   .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .comment-field { grid-column: span 2; }
+  .message-field { grid-column: span 2; }
   .event-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .event-card:last-child { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; }
 }

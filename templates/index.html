@@ -57,7 +57,7 @@
           <label for="user">Käyttäjän nimimerkki</label>
           <input id="user" name="user" type="text" value="{{ filled.user }}" maxlength="200" autocapitalize="none" spellcheck="false">
         </div>
-        <div class="field comment-field">
+        <div class="field message-field">
           <label for="message">Viestien sisältö</label>
           <input id="message" name="message" type="search" value="{{ filled.message }}" maxlength="500">
         </div>
@@ -132,7 +132,7 @@
         </p>
 
         {% for m in latest_messages if m.event_id == event_id %}
-          <figure class="event-comment">
+          <figure class="event-message">
             <blockquote><p>{{ m.message | show_limited_lines }}</p></blockquote>
             <figcaption>— <a href="/profile/{{ m.user_id }}">{{ m.username }}</a></figcaption>
           </figure>

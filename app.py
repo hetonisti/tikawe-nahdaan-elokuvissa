@@ -368,14 +368,14 @@ def show_event(event_id):
     row = event[0]
     movie, location, showtime = row["movie"], row["location"], row["showtime"]
     event_tags = get_event_tags_with_counts(event_id, session.get("user_id"))
-    comments = get_messages_for_event(event_id)
+    messages = get_messages_for_event(event_id)
     viewings = get_viewings_for([event_id])
-    my_viewing = any(s["user_id"] == session.get("user_id") for s in viewings)
+    my_viewing = any(v["user_id"] == session.get("user_id") for v in viewings)
     all_tags = get_tags()
     can_edit = "user_id" in session and can_user_modify(
         event_id, session["user_id"])
     return render_template("event.html", event_id=event_id, movie=movie, location=location,
-                           showtime=showtime, event_tags=event_tags, comments=comments,
+                           showtime=showtime, event_tags=event_tags, messages=messages,
                            viewings=viewings, my_viewing=my_viewing, all_tags=all_tags,
                            can_edit=can_edit)
 
@@ -481,9 +481,9 @@ def delete_event_route(event_id):
     return redirect("/")
 
 
-@app.route("/event/<int:event_id>/comment", methods=["POST"])
+@app.route("/event/<int:event_id>/message", methods=["POST"])
 @login_required
-def add_comment(event_id):
+def post_message(event_id):
     """Add the session user's message to the event."""
     check_csrf()
     message = request.form["message"].strip()

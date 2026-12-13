@@ -105,18 +105,18 @@
     {% endif %}
   </section>
 
-  <section class="panel page-panel" aria-labelledby="comments-title">
+  <section class="panel page-panel" aria-labelledby="messages-title">
     <div class="section-heading section-heading--page">
-      <div><h2 id="comments-title">Viestit</h2></div>
+      <div><h2 id="messages-title">Viestit</h2></div>
     </div>
 
-    <div class="comment-list">
-      {% for m in comments %}
-      <figure class="event-comment">
+    <div class="message-list">
+      {% for m in messages %}
+      <figure class="event-message">
         <blockquote><p>{{ m.message | show_lines }}</p></blockquote>
         <figcaption>— <a href="/profile/{{ m.user_id }}">{{ m.username }}</a> · {{ m.created_on | show_datetime }}</figcaption>
         {% if session.user_id == m.user_id %}
-        <div class="comment-actions">
+        <div class="message-actions">
           <a href="/event/{{ event_id }}/message/{{ m.id }}/edit">Muokkaa</a>
           <form method="post" action="/event/{{ event_id }}/message/{{ m.id }}/delete">
             <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
@@ -131,7 +131,7 @@
     </div>
 
     {% if session.user_id %}
-    <form method="post" action="/event/{{ event_id }}/comment" class="comment-form">
+    <form method="post" action="/event/{{ event_id }}/message" class="message-form">
       <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
       <div class="field">
         <label for="message">Uusi viesti</label>
