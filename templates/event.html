@@ -20,7 +20,7 @@
       </div>
       <div>
         <dt>Näytösaika</dt>
-        <dd>{{ showtime }}</dd>
+        <dd>{{ showtime | show_datetime }}</dd>
       </div>
     </dl>
     <p class="event-attendees">
@@ -114,7 +114,7 @@
       {% for m in comments %}
       <figure class="event-comment">
         <blockquote><p>{{ m.message | show_lines }}</p></blockquote>
-        <figcaption>— <a href="/profile/{{ m.user_id }}">{{ m.username }}</a> · {{ m.created_on }}</figcaption>
+        <figcaption>— <a href="/profile/{{ m.user_id }}">{{ m.username }}</a> · {{ m.created_on | show_datetime }}</figcaption>
         {% if session.user_id == m.user_id %}
         <div class="comment-actions">
           <a href="/event/{{ event_id }}/message/{{ m.id }}/edit">Muokkaa</a>

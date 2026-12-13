@@ -85,3 +85,19 @@ def validate_event_fields(movie: str, location: str, showtime: str,
         if not validation["valid"]:
             errors.append(f"uusi tagi ei kelpaa: {validation['errors']}")
     return errors
+
+
+def format_datetime(value: str) -> str:
+    """Format an ISO datetime string as '30.5.2025 klo 9:25'.
+
+    Returns an empty string for empty input and the original string
+    unchanged if it cannot be parsed as a datetime.
+    """
+    if not value:
+        return ""
+    try:
+        parsed = dt.datetime.fromisoformat(value)
+    except ValueError:
+        return value
+    return (f"{parsed.day}.{parsed.month}.{parsed.year} "
+            f"klo {parsed.hour}:{parsed.minute:02d}")

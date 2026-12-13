@@ -194,6 +194,11 @@ def show_limited_lines(content):
     content = content.replace("\n", "<br />")
     return markupsafe.Markup(content)
 
+@app.template_filter()
+def show_datetime(value):
+    """Jinja filter to show datetimes as '30.12.2025 klo 13:25'."""
+    return utils.format_datetime(value)
+
 @app.route("/")
 def index():
     """Front page: events with paging and sorting."""
