@@ -275,15 +275,12 @@ def logout():
     return redirect("/")
 
 
-@app.route("/signup")
+@app.route("/signup", methods=["GET", "POST"])
 def signup():
-    """Show the signup form."""
-    return render_template("signup.html", filled={})
+    """Create new user or show the signup form on GET."""
+    if request.method == "GET":
+        return render_template("signup.html", filled={})
 
-
-@app.route("/create/user", methods=["POST"])
-def create_user():
-    """Create a new user account after validating the form."""
     username = request.form["username"].strip()
     password1 = request.form["password1"]
     password2 = request.form["password2"]
