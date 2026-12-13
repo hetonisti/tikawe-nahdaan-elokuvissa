@@ -197,8 +197,8 @@ def main():
     viewers_by_event = viewers_per_event()
 
     timed_load(con, "events",
-               "INSERT INTO Events (id, movie, location, showtime, created_on) "
-               "VALUES (?, ?, ?, ?, ?)", gen_events())
+               "INSERT INTO Events (id, movie, location, showtime, created_on, can_modify) "
+               "VALUES (?, ?, ?, ?, ?, 0)", gen_events())
     timed_load(con, "viewings",
                "INSERT INTO Viewings (event_id, user_id) VALUES (?, ?)",
                gen_viewings(viewers_by_event))

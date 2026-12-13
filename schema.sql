@@ -84,3 +84,9 @@ CREATE INDEX IF NOT EXISTS idx_events_showtime ON Events (showtime);
 CREATE INDEX IF NOT EXISTS idx_messages_event ON Messages (event_id);
 CREATE INDEX IF NOT EXISTS idx_taggings_event ON Taggings (event_id);
 CREATE INDEX IF NOT EXISTS idx_taggings_tag ON Taggings (tag_id);
+
+-- Makes the expiry triggers' UPDATE scan only pending (unexpired) events
+-- instead of the whole table, and keeps joins from Can_modify_event indexed.
+CREATE INDEX IF NOT EXISTS idx_events_pending_expiry
+    ON Events (created_on) WHERE can_modify = 1;
+CREATE INDEX IF NOT EXISTS idx_can_modify_event ON Can_modify_event (event_id);
